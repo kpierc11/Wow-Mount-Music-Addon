@@ -2,20 +2,35 @@ local container = CreateFrame("Frame", nil, mountMusicSettingsFrame, "Horizontal
 container:SetPoint("CENTER")
 
 -- Configure padding and spacing via key-values
-container.spacing = 50       -- Space in pixels between child frames
+container.spacing = 10       -- Space in pixels between child frames
 container.leftPadding = 12   -- Inner padding on the left
 container.rightPadding = 12  -- Inner padding on the right
-container.topPadding = 50    -- Inner padding on the top
+container.topPadding = 20    -- Inner padding on the top
 container.bottomPadding = 12 -- Inner padding on the bottom
 
 mountScrollBoxContainer = CreateFrame("Frame", nil, container, "DialogBorderDarkTemplate")
 mountScrollBoxContainer:SetSize(380, 480)
 mountScrollBoxContainer:SetAllPoints()
 mountScrollBoxContainer.layoutIndex = 1
+mountScrollBoxContainer.align = "center"
 
-mountScrollBox = CreateFrame("Frame", nil, mountScrollBoxContainer, "WowScrollBoxList")
-mountScrollBox:SetPoint("RIGHT", -60, 0)
-mountScrollBox:SetSize(300, 450)
+
+searchFilterMountBoxContainer = CreateFrame("Frame", nil, mountScrollBoxContainer, "VerticalLayoutFrame")
+searchFilterMountBoxContainer:SetAllPoints()
+
+-- Configure padding and spacing via key-values
+searchFilterMountBoxContainer.spacing = 20       -- Space in pixels between child frames
+searchFilterMountBoxContainer.leftPadding = 20   -- Inner padding on the left
+searchFilterMountBoxContainer.rightPadding = 12  -- Inner padding on the right
+searchFilterMountBoxContainer.topPadding = 10    -- Inner padding on the top
+searchFilterMountBoxContainer.bottomPadding = 12 -- Inner padding on the bottom
+
+
+mountScrollBox = CreateFrame("Frame", nil, searchFilterMountBoxContainer, "WowScrollBoxList")
+mountScrollBox:SetAllPoints()
+mountScrollBox:SetSize(300, 400)
+mountScrollBox.layoutIndex = 2
+mountScrollBox.align = "TOP"
 
 local ScrollBar = CreateFrame("EventFrame", nil, mountScrollBoxContainer, "MinimalScrollBar")
 ScrollBar:SetPoint("TOPLEFT", mountScrollBox, "TOPRIGHT", 20, 0)
@@ -61,8 +76,17 @@ local function Initializer(button, data)
             button.icon:SetDesaturated(true)
             button.icon:SetVertexColor(0.35, 0.35, 0.35, 1) -- Darkened greyscale
             button.text:SetTextColor(0.5, 0.5, 0.5)         -- Muted grey text
-            -- button.bg:SetVertexColor(0.7, 0.7, 0.7, 1)      --
         end
+
+        -- if IsMounted() then
+        --     local selectedTex = button:CreateTexture(nil, "OVERLAY")
+        --     selectedTex:SetTexture("Interface\\FriendsFrame\\UI-FriendsFrame-HighlightBar-Blue")
+        --     selectedTex:SetBlendMode("ADD")
+        --     selectedTex:SetAllPoints(button)
+        --     selectedTex:Hide()
+        --     button.selectedTex = selectedTex
+        -- end
+
 
         button:SetScript("OnClick", function(self)
             local isSelected = self.selectedTex:IsShown()
@@ -88,11 +112,13 @@ ScrollView:SetElementExtent(50)
 
 local musicScrollBoxContainer = CreateFrame("Frame", nil, container, "DialogBorderDarkTemplate")
 musicScrollBoxContainer:SetSize(330, 480)
+musicScrollBoxContainer:SetAllPoints()
 musicScrollBoxContainer.layoutIndex = 2
 
 local musicScrollBox = CreateFrame("Frame", nil, musicScrollBoxContainer, "WowScrollBoxList")
-musicScrollBox:SetPoint("RIGHT", -60, 0)
+musicScrollBox:SetAllPoints()
 musicScrollBox:SetSize(300, 450)
+musicScrollBox.align = "CENTER"
 
 local musicScrollBar = CreateFrame("EventFrame", nil, musicScrollBoxContainer, "MinimalScrollBar")
 musicScrollBar:SetPoint("TOPLEFT", musicScrollBox, "TOPRIGHT", 20, 0)
@@ -139,21 +165,21 @@ musicScrollView:SetElementInitializer("SettingsExpandableSectionTemplate", Initi
 musicScrollView:SetElementExtent(50)
 
 
-local  musicButtonContainer = CreateFrame("Frame", nil, musicScrollBox, "VerticalLayoutFrame")
-musicButtonContainer:SetPoint("TOP")
+local musicButtonContainer = CreateFrame("Frame", nil, musicScrollBox, "VerticalLayoutFrame")
+musicButtonContainer:SetAllPoints()
 musicButtonContainer:SetSize(300, 450)
 
 -- Configure padding and spacing via key-values
 musicButtonContainer.spacing = 10       -- Space in pixels between child frames
 musicButtonContainer.leftPadding = 12   -- Inner padding on the left
 musicButtonContainer.rightPadding = 12  -- Inner padding on the right
-musicButtonContainer.topPadding = 2     -- Inner padding on the top
+musicButtonContainer.topPadding = 20    -- Inner padding on the top
 musicButtonContainer.bottomPadding = 12 -- Inner padding on the bottom
 
 local expandableButton = CreateFrame("Button", nil, musicButtonContainer, "SettingsExpandableSectionTemplate")
 expandableButton:SetSize(160, 22)
 expandableButton.layoutIndex = 1
-expandableButton.align = "CENTER"
+expandableButton.align = "top"
 
 for key in pairs(expandableButton) do
     print(key)

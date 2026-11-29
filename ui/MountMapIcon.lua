@@ -5,22 +5,21 @@ mountMusicSettingsFrame:Hide()
 
 -- Set the data to be passed to the dataProvider.
 -- Need to set this here so it always populate the mount icons so I'm attaching it to a click event from the map icon.
-local mountIDs = C_MountJournal.GetMountIDs()
 allMountData = {}
+local mountIDs = C_MountJournal.GetMountIDs()
 
 function populateMountData()
-    for _, mountID in ipairs(mountIDs) do
-        local creatureName, spellID, icon, _, _, _, _, _, isUsable, shouldHideOnChar, isCollected = C_MountJournal
-        .GetMountInfoByID(
-            mountID)
-        if creatureName and isUsable and not shouldHideOnChar then
-            table.insert(allMountData, {
-                MountID = mountID,
-                MountName = creatureName,
-                Icon = icon,
-                IsCollected = isCollected,
-            })
-        end
+    for _, id in ipairs(mountIDs) do
+        local name, spellID, icon, isActive, isUsable, sourceType, isFavorite, isFactionSpecific, faction, shouldHideOnChar, isCollected, mountID, isSteadyFlight =
+            C_MountJournal.GetMountInfoByID(id)
+        table.insert(allMountData, {
+            MountID = mountID,
+            MountName = name,
+            Icon = icon,
+            IsCollected = isCollected,
+            IsUsable = isUsable,
+            ShouldHide = shouldHideOnChar
+        })
     end
     local dataProvider = CreateDataProvider(allMountData)
     mountScrollBox:SetDataProvider(dataProvider)

@@ -1,12 +1,27 @@
-local searchBox = CreateFrame("EditBox", nil, mountMusicSettingsFrame, "SearchBoxTemplate")
-searchBox:SetPoint("TOPLEFT", mountMusicSettingsFrame, 30, -30)
+local searchAndFilterContainer = CreateFrame("Frame", nil, searchFilterMountBoxContainer, "HorizontalLayoutFrame")
+searchAndFilterContainer.layoutIndex = 1
+
+-- Configure padding and spacing via key-values
+searchAndFilterContainer.spacing = 20      -- Space in pixels between child frames
+searchAndFilterContainer.leftPadding = 20  -- Inner padding on the left
+searchAndFilterContainer.rightPadding = 12 -- Inner padding on the right
+searchAndFilterContainer.topPadding = 10   -- Inner padding on the top
+searchAndFilterContainer.bottomPadding = 0 -- Inner padding on the bottom
+
+
+local searchBox = CreateFrame("EditBox", nil, searchAndFilterContainer, "SearchBoxTemplate")
+searchBox:SetAllPoints()
 searchBox:SetAutoFocus(false)
-searchBox:SetSize(200, 24)
-searchBox:SetScale(1.25)
+searchBox:SetSize(150, 22)
+searchBox:SetScale(1)
 searchBox:SetFontObject("GameFontHighlightSmall")
 searchBox.Instructions:SetText("Search mounts...")
+searchBox.layoutIndex = 1
+searchBox.align = "center"
 
-local function FilterMountList(searchText)
+local totalMounts = C_MountJournal.GetNumMounts()
+
+local function SearchMountList(searchText)
     local filteredData = {}
 
     for _, mountData in ipairs(allMountData) do
@@ -35,6 +50,31 @@ local function FilterMountList(searchText)
     end
 end
 
+
+local function FilterMountList(filterType)
+    local filteredData = {}
+
+    for _, mountData in ipairs(allMountData) do
+        if not mountData then
+            return
+        end
+        print(mountData.IsCollected)
+
+        if filterType == "collected" and mountData.IsCollected then
+            table.insert(filteredData, mountData)
+        elseif filterType == "notCollected" and not mountData.IsCollected then
+            table.insert(filteredData, mountData)
+        elseif filterType == "" then
+            table.insert(filteredData, mountData)
+        end
+    end
+
+    if filteredData then
+        local data = CreateDataProvider(filteredData)
+        mountScrollBox:SetDataProvider(data)
+    end
+end
+
 searchBox:SetScript("OnTextChanged", function(self)
     local searchText = self:GetText()
     if searchText == "" then
@@ -45,26 +85,28 @@ searchBox:SetScript("OnTextChanged", function(self)
     end
 
     -- Call your function to filter the DataProvider based on searchText
-    FilterMountList(searchText)
+    SearchMountList(searchText)
 end)
 
 searchBox.clearButton:HookScript("OnClick", function(self)
     local searchText = self:GetText()
 
-    FilterMountList("")
+    SearchMountList("")
 end)
 
 
 
 local filterState = {
     collectedOnly = false,
-    favoritesOnly = false,
+    NotCollected = false,
 }
 
-local filterBtn = CreateFrame("DropdownButton", nil, mountMusicSettingsFrame, "WowStyle1FilterDropdownTemplate")
+local filterBtn = CreateFrame("DropdownButton", nil, searchAndFilterContainer, "WowStyle1FilterDropdownTemplate")
 filterBtn:SetSize(95, 22)
-filterBtn:SetPoint("TOPRIGHT", mountMusicSettingsFrame, "TOPRIGHT", -30, -30)
+filterBtn:SetAllPoints()
 filterBtn:SetText("Filter")
+filterBtn.align = "center"
+filterBtn.layoutIndex = 2
 
 -- Setup the dropdown menu options
 filterBtn:SetupMenu(function(dropdown, rootDescription)
@@ -72,14 +114,24 @@ filterBtn:SetupMenu(function(dropdown, rootDescription)
         return filterState.collectedOnly
     end, function()
         filterState.collectedOnly = not filterState.collectedOnly
-        -- RefreshMountList() -- Call your function that rebuilds the DataProvider
+        if filterState.collectedOnly then
+            FilterMountList("collected")
+            print(totalMounts)
+        else
+            FilterMountList("")
+        end
     end)
 
-    rootDescription:CreateCheckbox("Favorites Only", function()
-        return filterState.favoritesOnly
+    rootDescription:CreateCheckbox("Not Collected", function()
+        return filterState.NotCollected
     end, function()
-        filterState.favoritesOnly = not filterState.favoritesOnly
-        -- RefreshMountList()
+        filterState.NotCollected = not filterState.NotCollected
+        if filterState.NotCollected then
+            FilterMountList("notCollected")
+            print(totalMounts)
+        else
+            FilterMountList("")
+        end
     end)
 end)
 
@@ -127,3 +179,6 @@ end)
 
 section.header = header
 section.body = body
+
+
+searchAndFilterContainer:Layout()
