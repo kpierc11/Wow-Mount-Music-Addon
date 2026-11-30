@@ -17,6 +17,7 @@ SavedVariables.lua
 ui\MainSettingsMenu.lua
 ui\MountMapIcon.lua
 ui\MountScrollBox.lua
+ui\MusicScrollBox.lua
 ui\SearchAndFilter.lua
 
 music\Music.lua

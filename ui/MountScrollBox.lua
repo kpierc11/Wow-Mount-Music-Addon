@@ -1,4 +1,4 @@
-local addonName, ns = ...
+local _, ns = ...
 
 -- Ensure mountMusicSettingsFrame is accessed via ns (assuming it was created in another file)
 ns.mountMusicSettingsContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsFrame, "HorizontalLayoutFrame")
@@ -10,10 +10,19 @@ ns.mountMusicSettingsContainer.rightPadding = 12
 ns.mountMusicSettingsContainer.topPadding = 20
 ns.mountMusicSettingsContainer.bottomPadding = 12
 
-ns.mountScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "DialogBorderDarkTemplate")
+ns.mountScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "BackdropTemplate")
 ns.mountScrollBoxContainer:SetSize(380, 480)
-ns.mountScrollBoxContainer.layoutIndex = 1
-ns.mountScrollBoxContainer.align = "center"
+ns.mountScrollBoxContainer.layoutIndex = 2
+
+ns.mountScrollBoxContainer:SetBackdrop({
+    bgFile = "Interface\\Buttons\\WHITE8X8",
+    edgeFile = "Interface\\Buttons\\WHITE8X8",
+    edgeSize = 1,
+})
+
+-- Dark translucent fill + subtle thin grey border
+ns.mountScrollBoxContainer:SetBackdropColor(0.05, 0.06, 0.08, 0.8)
+ns.mountScrollBoxContainer:SetBackdropBorderColor(0.25, 0.27, 0.3, 0.9)
 
 ns.searchFilterMountBoxContainer = CreateFrame("Frame", nil, ns.mountScrollBoxContainer, "VerticalLayoutFrame")
 ns.searchFilterMountBoxContainer:SetAllPoints()

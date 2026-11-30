@@ -1,9 +1,19 @@
-local addonName, ns = ...
+local _, ns = ...
 
 -- 2. Music ScrollBox Setup
-local musicScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "DialogBorderDarkTemplate")
+local musicScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "BackdropTemplate")
 musicScrollBoxContainer:SetSize(330, 480)
 musicScrollBoxContainer.layoutIndex = 2
+
+musicScrollBoxContainer:SetBackdrop({
+    bgFile = "Interface\\Buttons\\WHITE8X8",
+    edgeFile = "Interface\\Buttons\\WHITE8X8",
+    edgeSize = 1,
+})
+
+-- Dark translucent fill + subtle thin grey border
+musicScrollBoxContainer:SetBackdropColor(0.05, 0.06, 0.08, 0.8)
+musicScrollBoxContainer:SetBackdropBorderColor(0.25, 0.27, 0.3, 0.9)
 
 ns.musicScrollBox = CreateFrame("Frame", nil, musicScrollBoxContainer, "WowScrollBoxList")
 ns.musicScrollBox:SetPoint("TOPLEFT", 12, -12)
@@ -63,7 +73,7 @@ local topLevelDataTwo = { ButtonText = "Legion" }
 local GhostElementOne = ns.musicDataProvider:Insert(topLevelDataOne)
 local GhostElementTwo = ns.musicDataProvider:Insert(topLevelDataTwo)
 
-local nestedData = { ButtonText = "Cities" }
+local nestedData = { ButtonText = "Zone Music" }
 GhostElementOne:Insert(nestedData)
 GhostElementOne:SetCollapsed(true)
 
