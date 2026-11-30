@@ -1,6 +1,5 @@
 local _, ns = ...
 
--- Ensure mountMusicSettingsFrame is accessed via ns (assuming it was created in another file)
 ns.mountMusicSettingsContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsFrame, "HorizontalLayoutFrame")
 ns.mountMusicSettingsContainer:SetPoint("CENTER")
 
@@ -11,7 +10,7 @@ ns.mountMusicSettingsContainer.topPadding = 20
 ns.mountMusicSettingsContainer.bottomPadding = 12
 
 ns.mountScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "BackdropTemplate")
-ns.mountScrollBoxContainer:SetSize(380, 480)
+ns.mountScrollBoxContainer:SetSize(380, 520)
 ns.mountScrollBoxContainer.layoutIndex = 2
 
 ns.mountScrollBoxContainer:SetBackdrop({
@@ -20,21 +19,31 @@ ns.mountScrollBoxContainer:SetBackdrop({
     edgeSize = 1,
 })
 
--- Dark translucent fill + subtle thin grey border
+
 ns.mountScrollBoxContainer:SetBackdropColor(0.05, 0.06, 0.08, 0.8)
 ns.mountScrollBoxContainer:SetBackdropBorderColor(0.25, 0.27, 0.3, 0.9)
 
 ns.searchFilterMountBoxContainer = CreateFrame("Frame", nil, ns.mountScrollBoxContainer, "VerticalLayoutFrame")
 ns.searchFilterMountBoxContainer:SetAllPoints()
-ns.searchFilterMountBoxContainer.spacing = 20
+ns.searchFilterMountBoxContainer.spacing = 10
 ns.searchFilterMountBoxContainer.leftPadding = 20
 ns.searchFilterMountBoxContainer.rightPadding = 12
 ns.searchFilterMountBoxContainer.topPadding = 10
 ns.searchFilterMountBoxContainer.bottomPadding = 12
 
+local boxTitle = CreateFrame("Frame", nil, ns.searchFilterMountBoxContainer)
+boxTitle:SetSize(300, 24)
+boxTitle:SetPoint("TOPLEFT", ns.mountScrollBoxContainer, "TOP", 0, -10)
+boxTitle.layoutIndex = 1
+
+local title = boxTitle:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+title:SetPoint("LEFT")
+title:SetText("Mount Selection")
+
+
 ns.mountScrollBox = CreateFrame("Frame", nil, ns.searchFilterMountBoxContainer, "WowScrollBoxList")
 ns.mountScrollBox:SetSize(300, 400)
-ns.mountScrollBox.layoutIndex = 2
+ns.mountScrollBox.layoutIndex = 3
 ns.mountScrollBox.align = "TOP"
 
 local ScrollBar = CreateFrame("EventFrame", nil, ns.mountScrollBoxContainer, "MinimalScrollBar")
