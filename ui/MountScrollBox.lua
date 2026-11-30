@@ -1,45 +1,41 @@
-local container = CreateFrame("Frame", nil, mountMusicSettingsFrame, "HorizontalLayoutFrame")
-container:SetPoint("CENTER")
+local addonName, ns = ...
 
--- Configure padding and spacing via key-values
-container.spacing = 10       -- Space in pixels between child frames
-container.leftPadding = 12   -- Inner padding on the left
-container.rightPadding = 12  -- Inner padding on the right
-container.topPadding = 20    -- Inner padding on the top
-container.bottomPadding = 12 -- Inner padding on the bottom
+-- Ensure mountMusicSettingsFrame is accessed via ns (assuming it was created in another file)
+ns.mountMusicSettingsContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsFrame, "HorizontalLayoutFrame")
+ns.mountMusicSettingsContainer:SetPoint("CENTER")
 
-mountScrollBoxContainer = CreateFrame("Frame", nil, container, "DialogBorderDarkTemplate")
-mountScrollBoxContainer:SetSize(380, 480)
-mountScrollBoxContainer:SetAllPoints()
-mountScrollBoxContainer.layoutIndex = 1
-mountScrollBoxContainer.align = "center"
+ns.mountMusicSettingsContainer.spacing = 10
+ns.mountMusicSettingsContainer.leftPadding = 12
+ns.mountMusicSettingsContainer.rightPadding = 12
+ns.mountMusicSettingsContainer.topPadding = 20
+ns.mountMusicSettingsContainer.bottomPadding = 12
 
+ns.mountScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "DialogBorderDarkTemplate")
+ns.mountScrollBoxContainer:SetSize(380, 480)
+ns.mountScrollBoxContainer.layoutIndex = 1
+ns.mountScrollBoxContainer.align = "center"
 
-searchFilterMountBoxContainer = CreateFrame("Frame", nil, mountScrollBoxContainer, "VerticalLayoutFrame")
-searchFilterMountBoxContainer:SetAllPoints()
+ns.searchFilterMountBoxContainer = CreateFrame("Frame", nil, ns.mountScrollBoxContainer, "VerticalLayoutFrame")
+ns.searchFilterMountBoxContainer:SetAllPoints()
+ns.searchFilterMountBoxContainer.spacing = 20
+ns.searchFilterMountBoxContainer.leftPadding = 20
+ns.searchFilterMountBoxContainer.rightPadding = 12
+ns.searchFilterMountBoxContainer.topPadding = 10
+ns.searchFilterMountBoxContainer.bottomPadding = 12
 
--- Configure padding and spacing via key-values
-searchFilterMountBoxContainer.spacing = 20       -- Space in pixels between child frames
-searchFilterMountBoxContainer.leftPadding = 20   -- Inner padding on the left
-searchFilterMountBoxContainer.rightPadding = 12  -- Inner padding on the right
-searchFilterMountBoxContainer.topPadding = 10    -- Inner padding on the top
-searchFilterMountBoxContainer.bottomPadding = 12 -- Inner padding on the bottom
+ns.mountScrollBox = CreateFrame("Frame", nil, ns.searchFilterMountBoxContainer, "WowScrollBoxList")
+ns.mountScrollBox:SetSize(300, 400)
+ns.mountScrollBox.layoutIndex = 2
+ns.mountScrollBox.align = "TOP"
 
-
-mountScrollBox = CreateFrame("Frame", nil, searchFilterMountBoxContainer, "WowScrollBoxList")
-mountScrollBox:SetAllPoints()
-mountScrollBox:SetSize(300, 400)
-mountScrollBox.layoutIndex = 2
-mountScrollBox.align = "TOP"
-
-local ScrollBar = CreateFrame("EventFrame", nil, mountScrollBoxContainer, "MinimalScrollBar")
-ScrollBar:SetPoint("TOPLEFT", mountScrollBox, "TOPRIGHT", 20, 0)
-ScrollBar:SetPoint("BOTTOMLEFT", mountScrollBox, "BOTTOMRIGHT", 20, 0)
-
+local ScrollBar = CreateFrame("EventFrame", nil, ns.mountScrollBoxContainer, "MinimalScrollBar")
+ScrollBar:SetPoint("TOPLEFT", ns.mountScrollBox, "TOPRIGHT", 20, 0)
+ScrollBar:SetPoint("BOTTOMLEFT", ns.mountScrollBox, "BOTTOMRIGHT", 20, 0)
 
 local ScrollView = CreateScrollBoxListLinearView()
-ScrollUtil.InitScrollBoxListWithScrollBar(mountScrollBox, ScrollBar, ScrollView)
+ScrollUtil.InitScrollBoxListWithScrollBar(ns.mountScrollBox, ScrollBar, ScrollView)
 
+local previousMountButton = nil
 
 local function Initializer(button, data)
     if not button.initialized then
@@ -56,46 +52,47 @@ local function Initializer(button, data)
         button.icon:SetAllPoints(button.iconBtn)
 
         button.text = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        button.text:SetPoint("LEFT", button.iconBtn, "LEFT", -45, 0)
         button.text:SetPoint("LEFT", button, "LEFT", 60, 0)
+        button.text:SetPoint("RIGHT", button, "RIGHT", -10, 0) -- Prevents text overflow
         button.text:SetWordWrap(true)
         button.text:SetJustifyH("LEFT")
         button.text:SetJustifyV("MIDDLE")
 
-        button:SetHighlightTexture("Interface\\FriendsFrame\\UI-FriendsFrame-HighlightBar-Blue", "ADD")
+        local highlightText = button:CreateTexture(nil, "OVERLAY")
+        highlightText:SetAtlas("PetList-ButtonHighlight", false)
+        highlightText:SetBlendMode("ADD")
+        highlightText:SetAllPoints(button)
+        button:SetHighlightTexture(highlightText, "ADD")
 
         local selectedTex = button:CreateTexture(nil, "OVERLAY")
-        selectedTex:SetTexture("Interface\\FriendsFrame\\UI-FriendsFrame-HighlightBar-Blue")
+        selectedTex:SetAtlas("PetList-ButtonHighlight", false)
         selectedTex:SetBlendMode("ADD")
         selectedTex:SetAllPoints(button)
         selectedTex:Hide()
         button.selectedTex = selectedTex
 
-        if not data.IsCollected then
-            button:Disable()
-            button.icon:SetDesaturated(true)
-            button.icon:SetVertexColor(0.35, 0.35, 0.35, 1) -- Darkened greyscale
-            button.text:SetTextColor(0.5, 0.5, 0.5)         -- Muted grey text
-        end
-
-        -- if IsMounted() then
-        --     local selectedTex = button:CreateTexture(nil, "OVERLAY")
-        --     selectedTex:SetTexture("Interface\\FriendsFrame\\UI-FriendsFrame-HighlightBar-Blue")
-        --     selectedTex:SetBlendMode("ADD")
-        --     selectedTex:SetAllPoints(button)
-        --     selectedTex:Hide()
-        --     button.selectedTex = selectedTex
-        -- end
-
-
         button:SetScript("OnClick", function(self)
             local isSelected = self.selectedTex:IsShown()
-            if not isSelected then
-                self.selectedTex:SetShown(true)
-            else
-                self.selectedTex:SetShown(false)
+
+            if previousMountButton then
+                previousMountButton.selectedTex:SetShown(false)
             end
+
+            self.selectedTex:SetShown(not isSelected)
+            previousMountButton = not isSelected and self or nil
         end)
+    end
+
+    if data.IsCollected then
+        button:Enable()
+        button.icon:SetDesaturated(false)
+        button.icon:SetVertexColor(1, 1, 1, 1)
+        button.text:SetTextColor(1, 0.82, 0) -- Standard GameFontNormal gold
+    else
+        button:Disable()
+        button.icon:SetDesaturated(true)
+        button.icon:SetVertexColor(0.35, 0.35, 0.35, 1)
+        button.text:SetTextColor(0.5, 0.5, 0.5)
     end
 
     button.data = data
@@ -103,87 +100,5 @@ local function Initializer(button, data)
     button.text:SetText(data.MountName)
 end
 
--- Set the template for the buttons and define the initializer callback.
--- I set the template type to button so I can define the background in the initialzer function.
-ScrollView:SetElementInitializer("button", Initializer)
+ScrollView:SetElementInitializer("Button", Initializer)
 ScrollView:SetElementExtent(50)
-
-
-
-local musicScrollBoxContainer = CreateFrame("Frame", nil, container, "DialogBorderDarkTemplate")
-musicScrollBoxContainer:SetSize(330, 480)
-musicScrollBoxContainer:SetAllPoints()
-musicScrollBoxContainer.layoutIndex = 2
-
-local musicScrollBox = CreateFrame("Frame", nil, musicScrollBoxContainer, "WowScrollBoxList")
-musicScrollBox:SetAllPoints()
-musicScrollBox:SetSize(300, 450)
-musicScrollBox.align = "CENTER"
-
-local musicScrollBar = CreateFrame("EventFrame", nil, musicScrollBoxContainer, "MinimalScrollBar")
-musicScrollBar:SetPoint("TOPLEFT", musicScrollBox, "TOPRIGHT", 20, 0)
-musicScrollBar:SetPoint("BOTTOMLEFT", musicScrollBox, "BOTTOMRIGHT", 20, 0)
-
-local musicScrollView = CreateScrollBoxListLinearView()
-ScrollUtil.InitScrollBoxListWithScrollBar(musicScrollBox, musicScrollBar, musicScrollView)
-
-
-local function InitialzeMusicOptions(button, data)
-    button:SetSize(160, 22)
-    -- button:SetText(data.MountName)
-    -- if not button.initialized then
-    --     button.initialized = true
-
-    --     button.bg = CreateFrame("Frame", nil, button, "InsetFrameTemplate")
-    --     button.bg:SetAllPoints(button)
-
-    --     button.iconBtn = CreateFrame("Button", nil, button)
-    --     button.iconBtn:SetSize(40, 40)
-    --     button.iconBtn:SetPoint("LEFT", button, "LEFT", 5, 0)
-
-    --     button.icon = button.iconBtn:CreateTexture(nil, "ARTWORK")
-    --     button.icon:SetAllPoints(button.iconBtn)
-
-    --     button.text = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    --     button.text:SetPoint("LEFT", button.iconBtn, "LEFT", -45, 0)
-    --     button.text:SetPoint("LEFT", button, "LEFT", 60, 0)
-    --     button.text:SetWordWrap(true)
-    --     button.text:SetJustifyH("LEFT")
-    --     button.text:SetJustifyV("MIDDLE")
-
-    --     button:SetHighlightTexture("Interface\\FriendsFrame\\UI-FriendsFrame-HighlightBar-Blue", "ADD")
-
-    --     local selectedTex = button:CreateTexture(nil, "OVERLAY")
-    --     selectedTex:SetTexture("Interface\\FriendsFrame\\UI-FriendsFrame-HighlightBar-Blue")
-    --     selectedTex:SetBlendMode("ADD")
-    --     selectedTex:SetAllPoints(button)
-    --     selectedTex:Hide()
-    --     button.selectedTex = selectedTex
-end
-
-musicScrollView:SetElementInitializer("SettingsExpandableSectionTemplate", InitialzeMusicOptions)
-musicScrollView:SetElementExtent(50)
-
-
-local musicButtonContainer = CreateFrame("Frame", nil, musicScrollBox, "VerticalLayoutFrame")
-musicButtonContainer:SetAllPoints()
-musicButtonContainer:SetSize(300, 450)
-
--- Configure padding and spacing via key-values
-musicButtonContainer.spacing = 10       -- Space in pixels between child frames
-musicButtonContainer.leftPadding = 12   -- Inner padding on the left
-musicButtonContainer.rightPadding = 12  -- Inner padding on the right
-musicButtonContainer.topPadding = 20    -- Inner padding on the top
-musicButtonContainer.bottomPadding = 12 -- Inner padding on the bottom
-
-local expandableButton = CreateFrame("Button", nil, musicButtonContainer, "SettingsExpandableSectionTemplate")
-expandableButton:SetSize(160, 22)
-expandableButton.layoutIndex = 1
-expandableButton.align = "top"
-
-for key in pairs(expandableButton) do
-    print(key)
-end
-
-container:Layout()
-musicButtonContainer:Layout()

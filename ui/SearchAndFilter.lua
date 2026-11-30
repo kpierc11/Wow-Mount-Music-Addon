@@ -1,4 +1,11 @@
-local searchAndFilterContainer = CreateFrame("Frame", nil, searchFilterMountBoxContainer, "HorizontalLayoutFrame")
+local addonName, ns = ...
+
+local filterState = {
+    collectedOnly = true,
+    NotCollected = false,
+}
+
+local searchAndFilterContainer = CreateFrame("Frame", nil, ns.searchFilterMountBoxContainer, "HorizontalLayoutFrame")
 searchAndFilterContainer.layoutIndex = 1
 
 -- Configure padding and spacing via key-values
@@ -19,34 +26,39 @@ searchBox.Instructions:SetText("Search mounts...")
 searchBox.layoutIndex = 1
 searchBox.align = "center"
 
-local totalMounts = C_MountJournal.GetNumMounts()
 
 local function SearchMountList(searchText)
     local filteredData = {}
-
-    for _, mountData in ipairs(allMountData) do
+    print(searchText)
+    for _, mountData in ipairs(ns.allMountData) do
         if not mountData then
             return
         end
 
-        local initPos = 1           -- controls the position from which we begin the string comparison. 1 is the first character
-        local noPatternMatch = true -- disables lua pattern matching on the string.find call
-        local foundMatch = string.find(string.lower(mountData.MountName), string.lower(searchText), initPos,
-            noPatternMatch)
+        if searchText ~= "" then
+            local initPos = 1           -- controls the position from which we begin the string comparison. 1 is the first character
+            local noPatternMatch = true -- disables lua pattern matching on the string.find call
+            local foundMatch = string.find(string.lower(mountData.MountName), string.lower(searchText), initPos,
+                noPatternMatch)
 
-        local isDuplicate = false
-        if tContains(filteredData, mountData.MountName) then
-            isDuplicate = true
-        end
+            local isDuplicate = false
+            if tContains(filteredData, mountData.MountName) then
+                isDuplicate = true
+            end
 
-        if foundMatch and not isDuplicate then
+            if foundMatch and not isDuplicate then
+                table.insert(filteredData, mountData)
+            end
+        elseif filterState.collectedOnly and mountData.IsCollected then
+            table.insert(filteredData, mountData)
+        elseif filterState.NotCollected and not mountData.IsCollected then
             table.insert(filteredData, mountData)
         end
     end
 
     if filteredData then
         local dataProvider = CreateDataProvider(filteredData)
-        mountScrollBox:SetDataProvider(dataProvider)
+        ns.mountScrollBox:SetDataProvider(dataProvider)
     end
 end
 
@@ -54,24 +66,21 @@ end
 local function FilterMountList(filterType)
     local filteredData = {}
 
-    for _, mountData in ipairs(allMountData) do
+    for _, mountData in ipairs(ns.allMountData) do
         if not mountData then
             return
         end
-        print(mountData.IsCollected)
 
         if filterType == "collected" and mountData.IsCollected then
             table.insert(filteredData, mountData)
         elseif filterType == "notCollected" and not mountData.IsCollected then
-            table.insert(filteredData, mountData)
-        elseif filterType == "" then
             table.insert(filteredData, mountData)
         end
     end
 
     if filteredData then
         local data = CreateDataProvider(filteredData)
-        mountScrollBox:SetDataProvider(data)
+        ns.mountScrollBox:SetDataProvider(data)
     end
 end
 
@@ -79,27 +88,17 @@ searchBox:SetScript("OnTextChanged", function(self)
     local searchText = self:GetText()
     if searchText == "" then
         searchBox.Instructions:SetText("Search mounts...")
-        return
     else
         searchBox.Instructions:SetText("")
     end
 
-    -- Call your function to filter the DataProvider based on searchText
     SearchMountList(searchText)
 end)
 
 searchBox.clearButton:HookScript("OnClick", function(self)
-    local searchText = self:GetText()
-
-    SearchMountList("")
+    local dataProvider = CreateDataProvider(ns.allMountData)
+    ns.mountScrollBox:SetDataProvider(dataProvider)
 end)
-
-
-
-local filterState = {
-    collectedOnly = false,
-    NotCollected = false,
-}
 
 local filterBtn = CreateFrame("DropdownButton", nil, searchAndFilterContainer, "WowStyle1FilterDropdownTemplate")
 filterBtn:SetSize(95, 22)
@@ -116,9 +115,6 @@ filterBtn:SetupMenu(function(dropdown, rootDescription)
         filterState.collectedOnly = not filterState.collectedOnly
         if filterState.collectedOnly then
             FilterMountList("collected")
-            print(totalMounts)
-        else
-            FilterMountList("")
         end
     end)
 
@@ -128,15 +124,12 @@ filterBtn:SetupMenu(function(dropdown, rootDescription)
         filterState.NotCollected = not filterState.NotCollected
         if filterState.NotCollected then
             FilterMountList("notCollected")
-            print(totalMounts)
-        else
-            FilterMountList("")
         end
     end)
 end)
 
 
-local section = CreateFrame("Frame", nil, mountMusicSettingsFrame)
+local section = CreateFrame("Frame", nil, ns.mountMusicSettingsFrame)
 section:SetSize(300, 28)
 section.isExpanded = false
 

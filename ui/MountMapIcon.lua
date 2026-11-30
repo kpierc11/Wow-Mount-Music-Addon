@@ -1,18 +1,21 @@
+local addonName, ns = ...
+
 -- Load LibDBIcon
 local LDBIcon = LibStub("LibDBIcon-1.0")
 
-mountMusicSettingsFrame:Hide()
+ns.mountMusicSettingsFrame:Hide()
 
 -- Set the data to be passed to the dataProvider.
 -- Need to set this here so it always populate the mount icons so I'm attaching it to a click event from the map icon.
-allMountData = {}
-local mountIDs = C_MountJournal.GetMountIDs()
+ns.allMountData = {}
 
-function populateMountData()
+local function populateMountData()
+    local mountIDs = C_MountJournal.GetMountIDs()
     for _, id in ipairs(mountIDs) do
         local name, spellID, icon, isActive, isUsable, sourceType, isFavorite, isFactionSpecific, faction, shouldHideOnChar, isCollected, mountID, isSteadyFlight =
             C_MountJournal.GetMountInfoByID(id)
-        table.insert(allMountData, {
+
+        table.insert(ns.allMountData, {
             MountID = mountID,
             MountName = name,
             Icon = icon,
@@ -21,8 +24,29 @@ function populateMountData()
             ShouldHide = shouldHideOnChar
         })
     end
-    local dataProvider = CreateDataProvider(allMountData)
-    mountScrollBox:SetDataProvider(dataProvider)
+    local dataProvider = CreateDataProvider(ns.allMountData)
+    ns.mountScrollBox:SetDataProvider(dataProvider)
+end
+
+
+local function filterMountList(filterType)
+    local filteredData = {}
+
+    for _, mountData in ipairs(ns.allMountData) do
+        if not mountData then
+            return
+        end
+
+        if filterType == "collected" and mountData.IsCollected then
+            table.insert(filteredData, mountData)
+        elseif filterType == "notCollected" and not mountData.IsCollected then
+            table.insert(filteredData, mountData)
+        end
+    end
+    if filteredData then
+        local data = CreateDataProvider(filteredData)
+        ns.mountScrollBox:SetDataProvider(data)
+    end
 end
 
 -- Create a basic minimap button (no LDB)
@@ -30,11 +54,12 @@ local button = {
     icon = "Interface\\Icons\\ability_mount_ridinghorse",
     -- What happens when the minimap icon is clicked
     OnClick = function(_, button)
-        if mountMusicSettingsFrame:IsShown() then
-            mountMusicSettingsFrame:Hide()
+        if ns.mountMusicSettingsFrame:IsShown() then
+            ns.mountMusicSettingsFrame:Hide()
         else
-            mountMusicSettingsFrame:Show()
+            ns.mountMusicSettingsFrame:Show()
             populateMountData()
+            filterMountList("collected")
         end
     end,
     -- Tooltip text

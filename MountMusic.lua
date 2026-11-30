@@ -1,3 +1,5 @@
+local addonName, ns = ...
+
 --Check for first time mounting up--
 local alreadyMounted          = false
 
@@ -159,8 +161,8 @@ local function onEvent(self, event, ...)
 end
 
 --Register events and scripts --
-mountMusicSettingsFrame:RegisterEvent("ADDON_LOADED")
-mountMusicSettingsFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-mountMusicSettingsFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
-mountMusicSettingsFrame:RegisterUnitEvent("UNIT_AURA", "player")
-mountMusicSettingsFrame:SetScript("OnEvent", onEvent)
+ns.mountMusicSettingsFrame:RegisterEvent("ADDON_LOADED")
+ns.mountMusicSettingsFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+ns.mountMusicSettingsFrame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
+ns.mountMusicSettingsFrame:RegisterUnitEvent("UNIT_AURA", "player")
+ns.mountMusicSettingsFrame:SetScript("OnEvent", onEvent)

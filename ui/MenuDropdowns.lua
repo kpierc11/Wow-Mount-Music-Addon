@@ -1,5 +1,5 @@
 --Top Dropdown Menu Links --
-MountMusicTopLevelMenu = {
+local MountMusicTopLevelMenu = {
     { text = "No Music",         value = "noMusic",           isDirect = true },
     { text = "City Music",       menuList = "cityMusic" },
     { text = "Expansion Themes", menuList = "expansionThemes" },
@@ -10,7 +10,7 @@ MountMusicTopLevelMenu = {
 
 
 
-MountMusicCityMenu = {
+local MountMusicCityMenu = {
     { text = "Stormwind",           menuList = "stormwind", },
     { text = "Orgrimmar",           menuList = "orgrimmar" },
     { text = "Darnassus (Legacy)",  menuList = "darnassus" },
