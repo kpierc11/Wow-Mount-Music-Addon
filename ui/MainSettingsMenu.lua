@@ -25,18 +25,3 @@ ns.mountMusicSettingsFrame:SetScript("OnDragStop", ns.mountMusicSettingsFrame.St
 
 -- Make frame resizable
 ns.mountMusicSettingsFrame:SetResizable(true)
-
--- -- Resize handle (bottom-right corner)
--- local resizeButton = CreateFrame("Button", nil, mountMusicSettingsFrame)
--- resizeButton:SetSize(16, 16)
--- resizeButton:SetPoint("BOTTOMRIGHT", -4, 4)
--- resizeButton:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
--- resizeButton:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
--- resizeButton:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
-
--- resizeButton:SetScript("OnMouseDown", function()
---     mountMusicSettingsFrame:StartSizing("BOTTOMRIGHT")
--- end)
--- resizeButton:SetScript("OnMouseUp", function()
---     mountMusicSettingsFrame:StopMovingOrSizing()
--- end)
