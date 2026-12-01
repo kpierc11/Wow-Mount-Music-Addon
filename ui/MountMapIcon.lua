@@ -51,7 +51,7 @@ end
 
 -- Create a basic minimap button (no LDB)
 local button = {
-    icon = "Interface\\Icons\\ability_mount_ridinghorse",
+    icon = 132372,
     -- What happens when the minimap icon is clicked
     OnClick = function(_, button)
         if ns.mountMusicSettingsFrame:IsShown() then

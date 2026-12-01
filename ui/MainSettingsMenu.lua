@@ -24,4 +24,17 @@ ns.mountMusicSettingsFrame:SetScript("OnDragStart", ns.mountMusicSettingsFrame.S
 ns.mountMusicSettingsFrame:SetScript("OnDragStop", ns.mountMusicSettingsFrame.StopMovingOrSizing)
 
 -- Make frame resizable
-ns.mountMusicSettingsFrame:SetResizable(true)
+ns.mountMusicSettingsFrame:SetResizable(false)
+
+
+-- Create the inset container (matches the inner border of the Collections window)
+local inset = CreateFrame("Frame", nil, ns.mountMusicSettingsFrame, "InsetFrameTemplate")
+inset:SetAllPoints()
+
+-- Apply the Collections parchment background texture
+local bg = inset:CreateTexture(nil, "BACKGROUND")
+bg:SetPoint("TOPLEFT", 3, -3)
+bg:SetPoint("BOTTOMRIGHT", -3, 3)
+bg:SetTexture("Interface\\Collections\\CollectionsBackgroundTile", true, true)
+bg:SetHorizTile(true)
+bg:SetVertTile(true)

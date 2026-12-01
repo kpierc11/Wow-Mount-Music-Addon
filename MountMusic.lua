@@ -3,11 +3,6 @@ local addonName, ns = ...
 --Check for first time mounting up--
 local alreadyMounted          = false
 
---Initial position of mount ui element in the options panel --
-local mountUiYPos             = 230;
-
---Number of mounts --
-local numMounts               = GetNumCompanions("MOUNT")
 
 local druidFormDefinitions = {
     { name = "Bear Form", spellID = 5487, fallbackIcon = "Interface\\Icons\\Ability_Racial_BearForm" },

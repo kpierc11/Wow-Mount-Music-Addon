@@ -103,7 +103,7 @@ local MountMusicCityMenu = {
 
 --     local function handleDropdownSelect(self)
 --         local selectedText = self:GetText() -- Get the selected text from the button
---         local selectedValue = self.value
+--         local selectedValue = self.valuew
 --         UIDropDownMenu_SetSelectedValue(dropDown, selectedValue)
 --         UIDropDownMenu_SetText(dropDown, selectedText)
 --         musicValues[creatureID] = { [selectedText] = selectedValue }

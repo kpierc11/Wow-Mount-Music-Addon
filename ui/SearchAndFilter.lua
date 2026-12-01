@@ -9,9 +9,9 @@ local searchAndFilterContainer = CreateFrame("Frame", nil, ns.searchFilterMountB
 searchAndFilterContainer.layoutIndex = 2
 
 -- Configure padding and spacing via key-values
-searchAndFilterContainer.spacing = 20      -- Space in pixels between child frames
+searchAndFilterContainer.spacing = 10      -- Space in pixels between child frames
 searchAndFilterContainer.leftPadding = 5  -- Inner padding on the left
-searchAndFilterContainer.rightPadding = 12 -- Inner padding on the right
+searchAndFilterContainer.rightPadding = 20 -- Inner padding on the right
 searchAndFilterContainer.topPadding = 10   -- Inner padding on the top
 searchAndFilterContainer.bottomPadding = 0 -- Inner padding on the bottom
 

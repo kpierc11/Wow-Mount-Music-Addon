@@ -1,48 +1,68 @@
 local _, ns = ...
 
--- 2. Music ScrollBox Setup
-local musicScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "BackdropTemplate")
-musicScrollBoxContainer:SetSize(350, 520)
+local musicScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "CollectionsBackgroundTemplate")
+musicScrollBoxContainer:SetSize(410, 540)
 musicScrollBoxContainer.layoutIndex = 2
 
-musicScrollBoxContainer:SetBackdrop({
-    bgFile = "Interface\\Buttons\\WHITE8X8",
-    edgeFile = "Interface\\Buttons\\WHITE8X8",
-    edgeSize = 1,
-})
 
-
--- Dark translucent fill + subtle thin grey border
-musicScrollBoxContainer:SetBackdropColor(0.05, 0.06, 0.08, 0.8)
-musicScrollBoxContainer:SetBackdropBorderColor(0.25, 0.27, 0.3, 0.9)
-
+-- ScrollBox inner container for padding and spacing (Vertical stack)
 local musicScrollBoxInnerContainer = CreateFrame("Frame", nil, musicScrollBoxContainer, "VerticalLayoutFrame")
 musicScrollBoxInnerContainer:SetAllPoints()
-musicScrollBoxInnerContainer.spacing = 10
-musicScrollBoxInnerContainer.leftPadding = 20
+musicScrollBoxInnerContainer.spacing = 6 -- Vertical gap between "Song Selection" and the mount row
+musicScrollBoxInnerContainer.leftPadding = 25
 musicScrollBoxInnerContainer.rightPadding = 12
-musicScrollBoxInnerContainer.topPadding = 10
+musicScrollBoxInnerContainer.topPadding = 30
 musicScrollBoxInnerContainer.bottomPadding = 12
 
+-- Row 1: Song Selection title
+local titleContainer = CreateFrame("Frame", nil, musicScrollBoxInnerContainer)
+titleContainer:SetSize(150, 24)
+titleContainer.align = "center"
+titleContainer.layoutIndex = 1
 
-local boxTitle = CreateFrame("Frame", nil, musicScrollBoxInnerContainer)
-boxTitle:SetSize(300, 24)
-boxTitle:SetPoint("TOPLEFT", musicScrollBoxInnerContainer, "TOP", 0, -10)
-boxTitle.layoutIndex = 1
-
-local title = boxTitle:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-title:SetPoint("LEFT")
+local title = titleContainer:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge2")
+title:SetPoint("CENTER")
 title:SetText("Song Selection")
 
+-- Row 2: Horizontal group for "Selected Mount:" + "A mount"
+local mountInfoContainer = CreateFrame("Frame", nil, musicScrollBoxInnerContainer, "HorizontalLayoutFrame")
+mountInfoContainer.spacing = 20 -- Horizontal space between label and mount name
+mountInfoContainer.layoutIndex = 2
+mountInfoContainer.leftPadding = 10
+
+local mountHeadingWrapper = CreateFrame("Frame", nil, mountInfoContainer)
+mountHeadingWrapper:SetSize(105, 20)
+mountHeadingWrapper.layoutIndex = 1
+mountHeadingWrapper.align = "center"
+
+local mountTitleHeading = mountHeadingWrapper:CreateFontString(nil, "OVERLAY", "GameFontNormalMed2")
+mountTitleHeading:SetPoint("LEFT")
+mountTitleHeading:SetText("Selected Mount:")
+
+local mountNameWrapper = CreateFrame("Frame", nil, mountInfoContainer)
+mountNameWrapper:SetSize(150, 18)
+mountNameWrapper.layoutIndex = 2
+mountNameWrapper.align = "center"
+
+ns.selectedMountTitle = mountNameWrapper:CreateFontString(nil, "OVERLAY", "GameFontNormalMed1")
+ns.selectedMountTitle:SetPoint("LEFT")
+ns.selectedMountTitle:SetText("None")
+
+-- Trigger layout calculations from innermost to outermost
+mountInfoContainer:Layout()
+musicScrollBoxInnerContainer:Layout()
+
+
+--ScrollBox for the music selection--
 ns.musicScrollBox = CreateFrame("Frame", nil, musicScrollBoxInnerContainer, "WowScrollBoxList")
-ns.musicScrollBox.layoutIndex = 2
+ns.musicScrollBox.layoutIndex = 4
 ns.musicScrollBox.align = "TOP"
-ns.musicScrollBox.topPadding = 20
-ns.musicScrollBox:SetSize(270, 440)
+ns.musicScrollBox.topPadding = 2
+ns.musicScrollBox:SetSize(360, 420)
 
 local musicScrollBar = CreateFrame("EventFrame", nil, musicScrollBoxInnerContainer, "MinimalScrollBar")
-musicScrollBar:SetPoint("TOPLEFT", ns.musicScrollBox, "TOPRIGHT", 6, 0)
-musicScrollBar:SetPoint("BOTTOMLEFT", ns.musicScrollBox, "BOTTOMRIGHT", 6, 0)
+musicScrollBar:SetPoint("TOPLEFT", ns.musicScrollBox, "TOPRIGHT", 35, 40)
+musicScrollBar:SetPoint("BOTTOMLEFT", ns.musicScrollBox, "BOTTOMRIGHT", 35, 0)
 
 local musicScrollView = CreateScrollBoxListTreeListView()
 musicScrollView:SetPadding(8, 8, 6, 6, 4)
@@ -70,6 +90,8 @@ end)
 musicScrollView:SetElementIndent(12)
 
 ScrollUtil.InitScrollBoxListWithScrollBar(ns.musicScrollBox, musicScrollBar, musicScrollView)
+
+local previousSelectedSong = nil
 
 local function musicInitializer(button, node)
     local depth = node:GetDepth()
@@ -105,7 +127,12 @@ local function musicInitializer(button, node)
             local currentData = button.node:GetData()
             currentData.isChecked = not currentData.isChecked
             button.checkbox:SetChecked(currentData.isChecked)
-            button.checkbox.label:SetFontObject(currentData.isChecked and "GameFontNormalSmall" or "GameFontHighlightSmall")
+            button.checkbox.label:SetFontObject(currentData.isChecked and "GameFontNormalSmall" or
+            "GameFontHighlightSmall")
+            if previousSelectedSong and previousSelectedSong ~= button then
+                previousSelectedSong.checkbox:SetChecked(false)
+            end
+            previousSelectedSong = button
         end
 
         button.checkbox:SetScript("OnClick", toggleTrack)
@@ -186,4 +213,3 @@ classicCinematics:Insert({ ButtonText = "The Shattering", isChecked = false })
 
 
 ns.mountMusicSettingsContainer:Layout()
-musicScrollBoxInnerContainer:Layout()

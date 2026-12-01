@@ -3,52 +3,50 @@ local _, ns = ...
 ns.mountMusicSettingsContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsFrame, "HorizontalLayoutFrame")
 ns.mountMusicSettingsContainer:SetPoint("CENTER")
 
-ns.mountMusicSettingsContainer.spacing = 10
+ns.mountMusicSettingsContainer.spacing = 30
 ns.mountMusicSettingsContainer.leftPadding = 12
-ns.mountMusicSettingsContainer.rightPadding = 12
+ns.mountMusicSettingsContainer.rightPadding = 20
 ns.mountMusicSettingsContainer.topPadding = 20
 ns.mountMusicSettingsContainer.bottomPadding = 12
 
-ns.mountScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "BackdropTemplate")
-ns.mountScrollBoxContainer:SetSize(380, 520)
+ns.mountScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "CollectionsBackgroundTemplate")
+ns.mountScrollBoxContainer:SetSize(295, 540)
 ns.mountScrollBoxContainer.layoutIndex = 2
 
-ns.mountScrollBoxContainer:SetBackdrop({
-    bgFile = "Interface\\Buttons\\WHITE8X8",
-    edgeFile = "Interface\\Buttons\\WHITE8X8",
-    edgeSize = 1,
-})
-
-
-ns.mountScrollBoxContainer:SetBackdropColor(0.05, 0.06, 0.08, 0.8)
-ns.mountScrollBoxContainer:SetBackdropBorderColor(0.25, 0.27, 0.3, 0.9)
 
 ns.searchFilterMountBoxContainer = CreateFrame("Frame", nil, ns.mountScrollBoxContainer, "VerticalLayoutFrame")
 ns.searchFilterMountBoxContainer:SetAllPoints()
-ns.searchFilterMountBoxContainer.spacing = 10
-ns.searchFilterMountBoxContainer.leftPadding = 20
+ns.searchFilterMountBoxContainer.spacing = 5
+ns.searchFilterMountBoxContainer.leftPadding = 25
 ns.searchFilterMountBoxContainer.rightPadding = 12
-ns.searchFilterMountBoxContainer.topPadding = 10
+ns.searchFilterMountBoxContainer.topPadding = 30
 ns.searchFilterMountBoxContainer.bottomPadding = 12
 
-local boxTitle = CreateFrame("Frame", nil, ns.searchFilterMountBoxContainer)
-boxTitle:SetSize(300, 24)
-boxTitle:SetPoint("TOPLEFT", ns.mountScrollBoxContainer, "TOP", 0, -10)
-boxTitle.layoutIndex = 1
+
+local titleRowContainer = CreateFrame("Frame", nil, ns.searchFilterMountBoxContainer)
+titleRowContainer:SetSize(300, 24)
+titleRowContainer.layoutIndex = 1
+titleRowContainer.align = "center"
+
+
+local boxTitle = CreateFrame("Frame", nil, titleRowContainer)
+boxTitle:SetAllPoints()
+
 
 local title = boxTitle:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-title:SetPoint("LEFT")
+title:SetPoint("CENTER", boxTitle, "CENTER", 0, 0)
 title:SetText("Mount Selection")
 
 
 ns.mountScrollBox = CreateFrame("Frame", nil, ns.searchFilterMountBoxContainer, "WowScrollBoxList")
-ns.mountScrollBox:SetSize(300, 400)
+ns.mountScrollBox:SetSize(230, 350)
 ns.mountScrollBox.layoutIndex = 3
+ns.mountScrollBox.topPadding = 10
 ns.mountScrollBox.align = "TOP"
 
 local ScrollBar = CreateFrame("EventFrame", nil, ns.mountScrollBoxContainer, "MinimalScrollBar")
-ScrollBar:SetPoint("TOPLEFT", ns.mountScrollBox, "TOPRIGHT", 20, 0)
-ScrollBar:SetPoint("BOTTOMLEFT", ns.mountScrollBox, "BOTTOMRIGHT", 20, 0)
+ScrollBar:SetPoint("TOPLEFT", ns.mountScrollBox, "TOPRIGHT", 50, 0)
+ScrollBar:SetPoint("BOTTOMLEFT", ns.mountScrollBox, "BOTTOMRIGHT", 50, 0)
 
 local ScrollView = CreateScrollBoxListLinearView()
 ScrollUtil.InitScrollBoxListWithScrollBar(ns.mountScrollBox, ScrollBar, ScrollView)
@@ -91,6 +89,7 @@ local function Initializer(button, data)
 
         button:SetScript("OnClick", function(self)
             local isSelected = self.selectedTex:IsShown()
+            ns.selectedMountTitle:SetText(self.data.MountName)
 
             if previousMountButton then
                 previousMountButton.selectedTex:SetShown(false)
@@ -101,17 +100,17 @@ local function Initializer(button, data)
         end)
     end
 
-    if data.IsCollected then
-        button:Enable()
-        button.icon:SetDesaturated(false)
-        button.icon:SetVertexColor(1, 1, 1, 1)
-        button.text:SetTextColor(1, 0.82, 0) -- Standard GameFontNormal gold
-    else
-        button:Disable()
-        button.icon:SetDesaturated(true)
-        button.icon:SetVertexColor(0.35, 0.35, 0.35, 1)
-        button.text:SetTextColor(0.5, 0.5, 0.5)
-    end
+    -- if data.IsCollected then
+    --     button:Enable()
+    --     button.icon:SetDesaturated(false)
+    --     button.icon:SetVertexColor(1, 1, 1, 1)
+    --     button.text:SetTextColor(1, 0.82, 0) -- Standard GameFontNormal gold
+    -- else
+    --     button:Disable()
+    --     button.icon:SetDesaturated(true)
+    --     button.icon:SetVertexColor(0.35, 0.35, 0.35, 1)
+    --     button.text:SetTextColor(0.5, 0.5, 0.5)
+    -- end
 
     button.data = data
     button.icon:SetTexture(data.Icon)
