@@ -15,11 +15,13 @@ Libs\LibDBIcon-1.0\LibDBIcon-1.0\LibDBIcon-1.0.lua
 
 SavedVariables.lua
 
+ui\Settings.lua
 ui\MainSettingsMenu.lua
 ui\MountMapIcon.lua
 ui\MountScrollBox.lua
 ui\MusicScrollBox.lua
 ui\SearchAndFilter.lua
+ui\GeneralSettings.lua
 
 music\Classic.lua
 music\Tbc.lua

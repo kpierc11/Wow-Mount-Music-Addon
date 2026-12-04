@@ -21,6 +21,12 @@ end
 
 -- Play music when mounted --
 local function playMountMusic()
+
+    if ns.GetSetting("enabled") == false then
+        return
+    end
+
+
     if IsMounted() and alreadyMounted == false then
         if C_MountJournal and C_MountJournal.GetMountInfoByID then
             local mountEntries = C_MountJournal.GetMountIDs()

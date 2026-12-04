@@ -21,10 +21,17 @@ ui\MountScrollBox.lua
 ui\MusicScrollBox.lua
 ui\SearchAndFilter.lua
 
-music\ClassicMusic.lua
-music\TbcMusic.lua
-music\SongData.lua
-
-music\Music.lua
+music\Classic.lua
+music\Tbc.lua
+music\Wrath.lua
+music\Cata.lua
+music\MoP.lua
+music\Legion.lua
+music\Bfa.lua
+music\ShadowLands.lua
+music\Dragonflight.lua
+music\WarWithin.lua
+music\Midnight.lua
+music\LoadMusicData.lua
 
 MountMusic.lua

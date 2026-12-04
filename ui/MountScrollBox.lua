@@ -6,8 +6,10 @@ ns.selectedMount = {
     MountID = nil
 }
 
-ns.mountMusicSettingsContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsFrame, "HorizontalLayoutFrame")
+ns.mountMusicSettingsContainer = CreateFrame("Frame", nil, ns.tabPageContent, "HorizontalLayoutFrame")
 ns.mountMusicSettingsContainer:SetPoint("CENTER")
+
+ns.tabPages[1] = ns.mountMusicSettingsContainer
 
 ns.mountMusicSettingsContainer.spacing = 30
 ns.mountMusicSettingsContainer.leftPadding = 12
@@ -18,7 +20,6 @@ ns.mountMusicSettingsContainer.bottomPadding = 12
 ns.mountScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "CollectionsBackgroundTemplate")
 ns.mountScrollBoxContainer:SetSize(295, 540)
 ns.mountScrollBoxContainer.layoutIndex = 2
-
 
 ns.searchFilterMountBoxContainer = CreateFrame("Frame", nil, ns.mountScrollBoxContainer, "VerticalLayoutFrame")
 ns.searchFilterMountBoxContainer:SetAllPoints()

@@ -29,15 +29,14 @@ searchBox.align = "center"
 
 local function SearchMountList(searchText)
     local filteredData = {}
-    print(searchText)
     for _, mountData in ipairs(ns.allMountData) do
         if not mountData then
             return
         end
 
         if searchText ~= "" then
-            local initPos = 1           -- controls the position from which we begin the string comparison. 1 is the first character
-            local noPatternMatch = true -- disables lua pattern matching on the string.find call
+            local initPos = 1          
+            local noPatternMatch = true
             local foundMatch = string.find(string.lower(mountData.MountName), string.lower(searchText), initPos,
                 noPatternMatch)
 

@@ -80,7 +80,9 @@
         "CreateTreeDataProvider",
         "BACKDROP_DIALOG_32_32",
         "NineSliceUtil",
-        "class"
+        "class",
+        "GameTooltip_Hide",
+        "MinimalSliderWithSteppersMixin"
     ],
     "Lua.runtime.version": "Lua 5.1",
     "Lua.runtime.builtin": {
