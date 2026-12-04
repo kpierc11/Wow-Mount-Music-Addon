@@ -1,5 +1,11 @@
 local _, ns = ...
 
+ns.selectedMount = {
+    MountName = nil,
+    MountIcon = nil,
+    MountID = nil
+}
+
 ns.mountMusicSettingsContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsFrame, "HorizontalLayoutFrame")
 ns.mountMusicSettingsContainer:SetPoint("CENTER")
 
@@ -90,6 +96,9 @@ local function Initializer(button, data)
         button:SetScript("OnClick", function(self)
             local isSelected = self.selectedTex:IsShown()
             ns.selectedMountTitle:SetText(self.data.MountName)
+            ns.selectedMount.MountName = self.data.MountName
+            ns.selectedMount.MountIcon = self.data.Icon
+            ns.selectedMount.MountID = self.data.MountID
 
             if previousMountButton then
                 previousMountButton.selectedTex:SetShown(false)

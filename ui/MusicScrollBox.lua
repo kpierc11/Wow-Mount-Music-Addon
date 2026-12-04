@@ -24,31 +24,45 @@ local title = titleContainer:CreateFontString(nil, "OVERLAY", "GameFontNormalLar
 title:SetPoint("CENTER")
 title:SetText("Song Selection")
 
--- Row 2: Horizontal group for "Selected Mount:" + "A mount"
-local mountInfoContainer = CreateFrame("Frame", nil, musicScrollBoxInnerContainer, "HorizontalLayoutFrame")
-mountInfoContainer.spacing = 20 -- Horizontal space between label and mount name
+local mountInfoContainer = CreateFrame("Frame", nil, musicScrollBoxInnerContainer, "VerticalLayoutFrame")
+mountInfoContainer.spacing = 0
 mountInfoContainer.layoutIndex = 2
-mountInfoContainer.leftPadding = 10
+mountInfoContainer.leftPadding = 5
 
-local mountHeadingWrapper = CreateFrame("Frame", nil, mountInfoContainer)
-mountHeadingWrapper:SetSize(105, 20)
+local tooltipBackdrop = {
+    bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    tile = true,
+    tileSize = 16,
+    edgeSize = 12,
+    insets = { left = 3, right = 3, top = 3, bottom = 3 },
+}
+
+local mountHeadingWrapper = CreateFrame("Frame", nil, mountInfoContainer, "BackdropTemplate")
+mountHeadingWrapper:SetSize(120, 26)
 mountHeadingWrapper.layoutIndex = 1
-mountHeadingWrapper.align = "center"
+mountHeadingWrapper.align = "left"
 
-local mountTitleHeading = mountHeadingWrapper:CreateFontString(nil, "OVERLAY", "GameFontNormalMed2")
-mountTitleHeading:SetPoint("LEFT")
+local mountTitleHeading = mountHeadingWrapper:CreateFontString(nil, "OVERLAY", "GameFontNormalMed1")
+mountTitleHeading:SetPoint("LEFT", 2, 0)
 mountTitleHeading:SetText("Selected Mount:")
 
-local mountNameWrapper = CreateFrame("Frame", nil, mountInfoContainer)
-mountNameWrapper:SetSize(150, 18)
+local mountNameWrapper = CreateFrame("Frame", nil, mountInfoContainer, "BackdropTemplate")
+mountNameWrapper:SetWidth(300)
 mountNameWrapper.layoutIndex = 2
 mountNameWrapper.align = "center"
+mountNameWrapper:SetBackdrop(tooltipBackdrop)
+mountNameWrapper:SetBackdropColor(0, 0, 0, 0.8)
+mountNameWrapper:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
 
 ns.selectedMountTitle = mountNameWrapper:CreateFontString(nil, "OVERLAY", "GameFontNormalMed1")
-ns.selectedMountTitle:SetPoint("LEFT")
+ns.selectedMountTitle:SetPoint("LEFT", 8, 0)
+ns.selectedMountTitle:SetJustifyH("LEFT")
+ns.selectedMountTitle:SetWordWrap(true)
 ns.selectedMountTitle:SetText("None")
 
--- Trigger layout calculations from innermost to outermost
+mountNameWrapper:SetHeight(math.max(26, ns.selectedMountTitle:GetStringHeight() + 12))
+
 mountInfoContainer:Layout()
 musicScrollBoxInnerContainer:Layout()
 
@@ -58,7 +72,7 @@ ns.musicScrollBox = CreateFrame("Frame", nil, musicScrollBoxInnerContainer, "Wow
 ns.musicScrollBox.layoutIndex = 4
 ns.musicScrollBox.align = "TOP"
 ns.musicScrollBox.topPadding = 2
-ns.musicScrollBox:SetSize(360, 420)
+ns.musicScrollBox:SetSize(360, 380)
 
 local musicScrollBar = CreateFrame("EventFrame", nil, musicScrollBoxInnerContainer, "MinimalScrollBar")
 musicScrollBar:SetPoint("TOPLEFT", ns.musicScrollBox, "TOPRIGHT", 35, 40)
@@ -86,6 +100,7 @@ musicScrollView:SetElementExtentCalculator(function(dataIndex, node)
 
     return nestedHeight
 end)
+
 
 musicScrollView:SetElementIndent(12)
 
@@ -128,11 +143,16 @@ local function musicInitializer(button, node)
             currentData.isChecked = not currentData.isChecked
             button.checkbox:SetChecked(currentData.isChecked)
             button.checkbox.label:SetFontObject(currentData.isChecked and "GameFontNormalSmall" or
-            "GameFontHighlightSmall")
+                "GameFontHighlightSmall")
             if previousSelectedSong and previousSelectedSong ~= button then
                 previousSelectedSong.checkbox:SetChecked(false)
             end
             previousSelectedSong = button
+
+            if ns.selectedMount.MountID then
+                SelectedMountMusicValues[ns.selectedMount.MountID] = { [ns.selectedMount.MountName] = currentData
+                .SoundID }
+            end
         end
 
         button.checkbox:SetScript("OnClick", toggleTrack)
@@ -140,13 +160,21 @@ local function musicInitializer(button, node)
     end
 
     if depth == 3 then
+        for _, key in ipairs(data) do
+            print(key)
+        end
         button.header:Hide()
         button.trackRow:Show()
 
-        local isChecked = data.isChecked or false
-        button.checkbox:SetChecked(isChecked)
+        if SelectedMountMusicValues[ns.selectedMount.MountID] then
+            button.checkbox:SetChecked(true)
+        else
+            button.checkbox:SetChecked(false)
+        end
+
+
         button.checkbox.label:SetText(data.ButtonText or "")
-        button.checkbox.label:SetFontObject(isChecked and "GameFontNormalSmall" or "GameFontHighlightSmall")
+        button.checkbox.label:SetFontObject(false and "GameFontNormalSmall" or "GameFontHighlightSmall")
     else
         button.trackRow:Hide()
         button.header:Show()
@@ -162,54 +190,6 @@ musicScrollView:SetElementInitializer("Frame", musicInitializer)
 
 ns.musicDataProvider = CreateTreeDataProvider()
 musicScrollView:SetDataProvider(ns.musicDataProvider)
-
-local expansions = {
-    "Classic",
-    "The Burning Crusade",
-    "Wrath of the Lich King",
-    "Cataclysm",
-    "Mists of Pandaria",
-    "Warlords of Draenor",
-    "Legion",
-    "Battle for Azeroth",
-    "Shadowlands",
-    "Dragonflight",
-    "The War Within",
-    "Midnight",
-}
-
-ns.expansionNodes = {}
-
--- for _, expansionName in ipairs(expansions) do
---     local node = ns.musicDataProvider:Insert({ ButtonText = expansionName })
---     node:SetCollapsed(true)
---     ns.expansionNodes[expansionName] = node
--- end
-
-local subCategories = {
-    "Zones & Regions",
-    "Cities & Hubs",
-    "Dungeons & Raids",
-    "Taverns & Inns",
-    "Cinematics",
-    "PvP & Battlegrounds",
-}
-
-for _, expansionName in ipairs(expansions) do
-    local expNode = ns.musicDataProvider:Insert({ ButtonText = expansionName })
-    expNode:SetCollapsed(true)
-    ns.expansionNodes[expansionName] = {}
-
-    for _, categoryName in ipairs(subCategories) do
-        local catNode = expNode:Insert({ ButtonText = categoryName })
-        catNode:SetCollapsed(true)
-        ns.expansionNodes[expansionName][categoryName] = catNode
-    end
-end
-
-local classicCinematics = ns.expansionNodes["Classic"]["Cinematics"]
-classicCinematics:Insert({ ButtonText = "Legends of Azeroth (Intro)", isChecked = false })
-classicCinematics:Insert({ ButtonText = "The Shattering", isChecked = false })
 
 
 ns.mountMusicSettingsContainer:Layout()

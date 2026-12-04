@@ -3,6 +3,8 @@ local _, ns = ...
 -- Load LibDBIcon
 local LDBIcon = LibStub("LibDBIcon-1.0")
 
+local initialMountLoadingCompleted = false
+
 ns.mountMusicSettingsFrame:Hide()
 
 -- Set the data to be passed to the dataProvider.
@@ -58,8 +60,11 @@ local button = {
             ns.mountMusicSettingsFrame:Hide()
         else
             ns.mountMusicSettingsFrame:Show()
-            populateMountData()
-            filterMountList("collected")
+            if not initialMountLoadingCompleted then
+                populateMountData()
+                filterMountList("collected")
+                initialMountLoadingCompleted = true
+            end
         end
     end,
     -- Tooltip text

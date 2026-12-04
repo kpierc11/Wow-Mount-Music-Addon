@@ -21,6 +21,10 @@ ui\MountScrollBox.lua
 ui\MusicScrollBox.lua
 ui\SearchAndFilter.lua
 
+music\ClassicMusic.lua
+music\TbcMusic.lua
+music\SongData.lua
+
 music\Music.lua
 
 MountMusic.lua

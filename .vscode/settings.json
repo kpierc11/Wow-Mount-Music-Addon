@@ -72,7 +72,15 @@
         "Professions",
         "UIDropDownMenu_SetSelectedID",
         "AddonCompartmentFrame",
-        "Settings"
+        "Settings",
+        "CreateDataProvider",
+        "ScrollUtil",
+        "CreateScrollBoxListLinearView",
+        "CreateScrollBoxListTreeListView",
+        "CreateTreeDataProvider",
+        "BACKDROP_DIALOG_32_32",
+        "NineSliceUtil",
+        "class"
     ],
     "Lua.runtime.version": "Lua 5.1",
     "Lua.runtime.builtin": {
