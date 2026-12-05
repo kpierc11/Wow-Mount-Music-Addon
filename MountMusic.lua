@@ -21,7 +21,6 @@ end
 
 -- Play music when mounted --
 local function playMountMusic()
-
     if ns.GetSetting("enabled") == false then
         return
     end
