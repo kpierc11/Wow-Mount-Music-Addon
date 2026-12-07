@@ -98,7 +98,6 @@ for i, config in ipairs(tabConfigs) do
         GameTooltip:Hide()
     end)
 
-    -- Create the content page parented to the inset so widgets sit on top of the parchment
     local page = CreateFrame("Frame", nil, ns.tabPageContent)
     page:SetPoint("TOPLEFT", 6, -6)
     page:SetPoint("BOTTOMRIGHT", -6, 6)
@@ -106,7 +105,6 @@ for i, config in ipairs(tabConfigs) do
 
     ns.sideTabs[i] = ns.tab
     ns.tabPages[i] = page
-    -- Also store by key so you can easily build widgets on ns.tabPages.mounts, etc.
     ns.tabPages[config.key] = page
 end
 

@@ -16,10 +16,6 @@ local generalSettingsInnerContainer = CreateFrame("Frame", nil, generalSettingsM
 generalSettingsInnerContainer:SetSize(740, 540)
 generalSettingsInnerContainer.layoutIndex = 1
 
--- ---------------------------------------------------------------------------
--- Control builders
--- ---------------------------------------------------------------------------
-
 local function AddTooltip(frame, title, description)
     frame:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")

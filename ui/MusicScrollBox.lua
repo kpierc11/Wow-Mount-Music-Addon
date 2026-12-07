@@ -8,7 +8,7 @@ musicScrollBoxContainer.layoutIndex = 2
 -- ScrollBox inner container for padding and spacing (Vertical stack)
 local musicScrollBoxInnerContainer = CreateFrame("Frame", nil, musicScrollBoxContainer, "VerticalLayoutFrame")
 musicScrollBoxInnerContainer:SetAllPoints()
-musicScrollBoxInnerContainer.spacing = 6 -- Vertical gap between "Song Selection" and the mount row
+musicScrollBoxInnerContainer.spacing = 6
 musicScrollBoxInnerContainer.leftPadding = 25
 musicScrollBoxInnerContainer.rightPadding = 12
 musicScrollBoxInnerContainer.topPadding = 30
@@ -108,6 +108,22 @@ ScrollUtil.InitScrollBoxListWithScrollBar(ns.musicScrollBox, musicScrollBar, mus
 
 local previousSelectedSong = nil
 
+local radioButtons = {}
+
+local currentSongPlaying = nil
+
+
+local function OnRadioClick(self)
+    for _, btn in ipairs(radioButtons) do
+        btn:SetChecked(btn == self)
+    end
+
+    local mount = ns.selectedMount
+    if mount and mount.MountID then
+        SelectedMountMusicValues[mount.MountID] = self.value
+    end
+end
+
 local function musicInitializer(button, node)
     local depth = node:GetDepth()
     local data = node:GetData()
@@ -123,58 +139,58 @@ local function musicInitializer(button, node)
             button.node:ToggleCollapsed()
         end)
 
-        -- Modern clickable track row container
         button.trackRow = CreateFrame("Button", nil, button)
         button.trackRow:SetAllPoints(button)
         button.trackRow:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        button.trackRow:SetHeight(depth3Height)
 
-        -- Modern flat checkbox template (replaces classic UICheckButtonTemplate)
-        button.checkbox = CreateFrame("CheckButton", nil, button.trackRow, "MinimalCheckboxTemplate")
-        button.checkbox:SetSize(20, 20)
-        button.checkbox:SetPoint("LEFT", button.trackRow, "LEFT", 2, 0)
+        button.radio = CreateFrame("CheckButton", nil, button.trackRow, "UIRadioButtonTemplate")
+        button.radio:SetPoint("LEFT", 0, 0)
+        button.radio:SetScript("OnClick", OnRadioClick)
+        table.insert(radioButtons, button.radio)
 
-        button.checkbox.label = button.trackRow:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        button.checkbox.label:SetPoint("LEFT", button.checkbox, "RIGHT", 6, 0)
-        button.checkbox.label:SetPoint("RIGHT", button.trackRow, "RIGHT", -4, 0)
-        button.checkbox.label:SetJustifyH("LEFT")
 
-        local function toggleTrack()
-            local currentData = button.node:GetData()
-            currentData.isChecked = not currentData.isChecked
-            button.checkbox:SetChecked(currentData.isChecked)
-            button.checkbox.label:SetFontObject(currentData.isChecked and "GameFontNormalSmall" or
-                "GameFontHighlightSmall")
-            if previousSelectedSong and previousSelectedSong ~= button then
-                previousSelectedSong.checkbox:SetChecked(false)
+        button.playSampleButton = CreateFrame("Button", nil, button.trackRow, "UIPanelButtonGrayTemplate")
+        button.playSampleButton:SetSize(30, 20)
+        button.playSampleButton:SetPoint("RIGHT", -5, 0)
+        button.playSampleButton:SetScript("OnClick", function(self)
+            if self.value == currentSongPlaying then
+                StopMusic()
+                self:SetButtonState("PUSHED", false)
+                self.Icon:SetPoint("CENTER", 1, 0)
+                self.Icon:SetVertexColor(1, 1, 1)
+                return
             end
-            previousSelectedSong = button
 
-            if ns.selectedMount.MountID then
-                SelectedMountMusicValues[ns.selectedMount.MountID] = { [ns.selectedMount.MountName] = currentData
-                .SoundID }
+            if self.value then
+                StopMusic()
+                PlayMusic(self.value)
+                currentSongPlaying = self.value
+                self:SetButtonState("PUSHED", true)
+                self.Icon:SetPoint("CENTER", 0, -1.0)
+                self.Icon:SetVertexColor(0.8, 0.8, 0.8)
             end
-        end
+        end)
 
-        button.checkbox:SetScript("OnClick", toggleTrack)
-        button.trackRow:SetScript("OnClick", toggleTrack)
+        local icon = button.playSampleButton:CreateTexture(nil, "OVERLAY")
+        icon:SetSize(14, 14)
+        icon:SetPoint("CENTER", 0, 0)
+        icon:SetAtlas("common-icon-forwardarrow")
+        button.playSampleButton.Icon = icon
     end
 
+
     if depth == 3 then
-        for _, key in ipairs(data) do
-            print(key)
-        end
+        button.radio.text:SetText(data.ButtonText)
+        button.radio.value = data.SoundID
+
+        local saved = ns.selectedMount and ns.selectedMount.MountID
+            and SelectedMountMusicValues[ns.selectedMount.MountID]
+        button.radio:SetChecked(saved ~= nil and saved == data.SoundID)
+
+        button.playSampleButton.value = data.SoundID
         button.header:Hide()
         button.trackRow:Show()
-
-        if SelectedMountMusicValues[ns.selectedMount.MountID] then
-            button.checkbox:SetChecked(true)
-        else
-            button.checkbox:SetChecked(false)
-        end
-
-
-        button.checkbox.label:SetText(data.ButtonText or "")
-        button.checkbox.label:SetFontObject(false and "GameFontNormalSmall" or "GameFontHighlightSmall")
     else
         button.trackRow:Hide()
         button.header:Show()

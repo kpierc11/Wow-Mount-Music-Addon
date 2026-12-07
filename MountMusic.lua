@@ -1,78 +1,111 @@
 local addonName, ns = ...
 
--- Check for first time mounting up --
-local alreadyMounted = false
 
-local function startAssignedMountMusic(creatureID)
-    DevTools_Dump(SelectedMountMusicValues[creatureID])
-    if SelectedMountMusicValues[creatureID] then
+local alreadyMounted = false
+local mountTimer = nil
+local savedVolumes = nil
+
+local function restoreAudioVolumes()
+    if savedVolumes then
+        SetCVar("Sound_MusicVolume", savedVolumes.music)
+        SetCVar("Sound_AmbienceVolume", savedVolumes.ambience)
+        SetCVar("Sound_SFXVolume", savedVolumes.sfx)
+        savedVolumes = nil
+    end
+end
+
+local function startAssignedMountMusic()
+    local activeMountID = nil
+
+    local mountEntries = C_MountJournal.GetMountIDs()
+    for _, mountID in ipairs(mountEntries) do
+        local _, _, _, isActive = C_MountJournal.GetMountInfoByID(mountID)
+        if isActive then
+            activeMountID = mountID
+            break
+        end
+    end
+
+    if not activeMountID then return end
+
+    local selectedSongFileId = SelectedMountMusicValues[activeMountID]
+    if selectedSongFileId then
+        if not savedVolumes then
+            savedVolumes = {
+                music = GetCVar("Sound_MusicVolume"),
+                ambience = GetCVar("Sound_AmbienceVolume"),
+                sfx = GetCVar("Sound_SFXVolume"),
+            }
+        end
+
         SetCVar("Sound_MusicVolume", 0.5)
         SetCVar("Sound_AmbienceVolume", 0.1)
         SetCVar("Sound_SFXVolume", 0.3)
-        local songName, selectedSongFileId = next(SelectedMountMusicValues[creatureID])
 
-        if selectedSongFileId then
-            StopMusic()
-            PlayMusic(selectedSongFileId)
-            alreadyMounted = true
-        end
+        StopMusic()
+        PlayMusic(selectedSongFileId)
     end
 end
 
--- Play music when mounted --
+
 local function playMountMusic()
     if ns.GetSetting("enabled") == false then
+        StopMusic()
         return
     end
 
+    local isMounted = IsMounted()
 
-    if IsMounted() and alreadyMounted == false then
-        if C_MountJournal and C_MountJournal.GetMountInfoByID then
-            local mountEntries = C_MountJournal.GetMountIDs()
-            for _, mountData in ipairs(mountEntries) do
-                local name, spellID, icon, isActive, isUsable, sourceType, isFavorite, isFactionSpecific, faction, shouldHideOnChar, isCollected, mountID, isSteadyFlight = C_MountJournal.GetMountInfoByID(mountData)
-                if isActive then
-                    startAssignedMountMusic(mountID)
-                    break
-                end
-            end
-        else
-            local mountEntries = C_MountJournal.GetMountIDs()
-            for _, mountData in ipairs(mountEntries) do
-                local name, spellID, icon, isActive, isUsable, sourceType, isFavorite, isFactionSpecific, faction, shouldHideOnChar, isCollected, mountID, isSteadyFlight = C_MountJournal.GetMountInfoByID(mountData)
-                if isActive then
-                    startAssignedMountMusic(mountID)
-                    break
-                end
-            end
+    if isMounted and not alreadyMounted then
+        alreadyMounted = true
+
+        if mountTimer then
+            mountTimer:Cancel()
+            mountTimer = nil
         end
-    elseif IsMounted() == false and alreadyMounted then
-        StopMusic()
+
+        local musicDelay = ns.GetSetting("mountDelay") or 0
+
+        if musicDelay > 0 then
+            mountTimer = C_Timer.NewTimer(musicDelay, function()
+                if IsMounted() then
+                    startAssignedMountMusic()
+                end
+                mountTimer = nil
+            end)
+        else
+            startAssignedMountMusic()
+        end
+    elseif not isMounted and alreadyMounted then
         alreadyMounted = false
+        if mountTimer then
+            mountTimer:Cancel()
+            mountTimer = nil
+        end
+
+        StopMusic()
+        restoreAudioVolumes()
     end
 end
 
--- Handle events --
 local function onEvent(self, event, ...)
     if event == "ADDON_LOADED" then
         local loadedAddonName = ...
-        if loadedAddonName == "MountMusic" then
-            print("MountMusic version 1.0.0 loaded. Enjoy!")
-            print("Please go into the mount music options settings and generate mount data.")
-            print("If you don't have any mounts this addon will not work.")
-            if SelectedMountMusicValues == nil then
-                _G.SelectedMountMusicValues = {}
-            end
-        end
-    elseif event == "UNIT_AURA" then
-        local unitID = ...
-        if unitID == "player" then
-            playMountMusic()
-        end
+        if loadedAddonName ~= addonName then return end
+
+        SelectedMountMusicValues = SelectedMountMusicValues or {}
+
+        local version = C_AddOns.GetAddOnMetadata(addonName, "Version") or ""
+        local prefix = "|cff00ccffMountMusic|r"
+        local verText = version ~= "" and (" |cff888888v" .. version .. "|r") or ""
+        print(prefix .. verText .. " loaded! Click the minimap icon for settings.")
+
+        self:UnregisterEvent("ADDON_LOADED")
+    elseif event == "PLAYER_MOUNT_DISPLAY_CHANGED" then
+        playMountMusic()
     end
 end
 
--- Register events and scripts --
 ns.mountMusicSettingsFrame:RegisterEvent("ADDON_LOADED")
-ns.mountMusicSettingsFrame:RegisterUnitEvent("UNIT_AURA", "player")
+ns.mountMusicSettingsFrame:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED")
 ns.mountMusicSettingsFrame:SetScript("OnEvent", onEvent)

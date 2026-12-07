@@ -82,7 +82,9 @@
         "NineSliceUtil",
         "class",
         "GameTooltip_Hide",
-        "MinimalSliderWithSteppersMixin"
+        "MinimalSliderWithSteppersMixin",
+        "GameTooltip_SetTitle",
+        "ScrollBoxConstants"
     ],
     "Lua.runtime.version": "Lua 5.1",
     "Lua.runtime.builtin": {

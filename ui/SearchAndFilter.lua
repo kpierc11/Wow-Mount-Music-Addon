@@ -9,11 +9,11 @@ local searchAndFilterContainer = CreateFrame("Frame", nil, ns.searchFilterMountB
 searchAndFilterContainer.layoutIndex = 2
 
 -- Configure padding and spacing via key-values
-searchAndFilterContainer.spacing = 10      -- Space in pixels between child frames
-searchAndFilterContainer.leftPadding = 5  -- Inner padding on the left
-searchAndFilterContainer.rightPadding = 20 -- Inner padding on the right
-searchAndFilterContainer.topPadding = 10   -- Inner padding on the top
-searchAndFilterContainer.bottomPadding = 0 -- Inner padding on the bottom
+searchAndFilterContainer.spacing = 10
+searchAndFilterContainer.leftPadding = 5
+searchAndFilterContainer.rightPadding = 20
+searchAndFilterContainer.topPadding = 10
+searchAndFilterContainer.bottomPadding = 0
 
 
 local searchBox = CreateFrame("EditBox", nil, searchAndFilterContainer, "SearchBoxTemplate")
@@ -35,7 +35,7 @@ local function SearchMountList(searchText)
         end
 
         if searchText ~= "" then
-            local initPos = 1          
+            local initPos = 1
             local noPatternMatch = true
             local foundMatch = string.find(string.lower(mountData.MountName), string.lower(searchText), initPos,
                 noPatternMatch)
@@ -80,6 +80,10 @@ local function FilterMountList(filterType)
     if filteredData then
         local data = CreateDataProvider(filteredData)
         ns.mountScrollBox:SetDataProvider(data)
+    else
+        print(filterType)
+        local data = CreateDataProvider({})
+        ns.mountScrollBox:SetDataProvider(data)
     end
 end
 
@@ -114,6 +118,11 @@ filterBtn:SetupMenu(function(dropdown, rootDescription)
         filterState.collectedOnly = not filterState.collectedOnly
         if filterState.collectedOnly then
             FilterMountList("collected")
+        elseif filterState.NotCollected then
+            FilterMountList("notCollected")
+        else
+            local dataProvider = CreateDataProvider({})
+            ns.mountScrollBox:SetDataProvider(dataProvider)
         end
     end)
 
@@ -123,6 +132,11 @@ filterBtn:SetupMenu(function(dropdown, rootDescription)
         filterState.NotCollected = not filterState.NotCollected
         if filterState.NotCollected then
             FilterMountList("notCollected")
+        elseif filterState.collectedOnly then
+            FilterMountList("collected")
+        else
+            local dataProvider = CreateDataProvider({})
+            ns.mountScrollBox:SetDataProvider(dataProvider)
         end
     end)
 end)
