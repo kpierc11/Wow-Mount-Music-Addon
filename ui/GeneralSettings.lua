@@ -75,9 +75,6 @@ local function CreateSlider(parent, key, label, description, minValue, maxValue,
     return holder
 end
 
--- ---------------------------------------------------------------------------
--- Layout
--- ---------------------------------------------------------------------------
 
 local header = generalSettingsInnerContainer:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge2")
 header:SetPoint("TOPLEFT", 28, -50)
@@ -92,9 +89,9 @@ local controls = {
         "Autoplay while mounted",
         "When a song ends, start the next one as long as you're still mounted."),
 
-    CreateCheckbox(generalSettingsInnerContainer, "shuffle",
-        "Shuffle songs",
-        "Play your selected songs in a random order."),
+    -- CreateCheckbox(generalSettingsInnerContainer, "shuffle",
+    --     "Shuffle songs",
+    --     "Play your selected songs in a random order."),
 
     CreateCheckbox(generalSettingsInnerContainer, "stopOnDismount",
         "Stop music when dismounting",

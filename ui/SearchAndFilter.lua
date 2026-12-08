@@ -104,8 +104,8 @@ searchBox.clearButton:HookScript("OnClick", function(self)
 end)
 
 local filterBtn = CreateFrame("DropdownButton", nil, searchAndFilterContainer, "WowStyle1FilterDropdownTemplate")
-filterBtn:SetSize(95, 22)
-filterBtn:SetAllPoints()
+filterBtn.resizeToText = false -- keep the width set below
+filterBtn:SetSize(80, 20)
 filterBtn:SetText("Filter")
 filterBtn.align = "center"
 filterBtn.layoutIndex = 2

@@ -84,7 +84,8 @@
         "GameTooltip_Hide",
         "MinimalSliderWithSteppersMixin",
         "GameTooltip_SetTitle",
-        "ScrollBoxConstants"
+        "ScrollBoxConstants",
+        "TreeDataProviderConstants"
     ],
     "Lua.runtime.version": "Lua 5.1",
     "Lua.runtime.builtin": {

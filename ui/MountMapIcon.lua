@@ -74,8 +74,10 @@ local button = {
     end,
 }
 
--- Register it with LibDBIcon directly
-LDBIcon:Register("MountMusic", button, MountMusicDB.minimap)
+-- Register once the saved settings have loaded
+table.insert(ns.onLoad, function()
+    LDBIcon:Register("MountMusic", button, MountMusicSettings.minimap)
+end)
 
 
 local minibtn = CreateFrame("Button", nil, Minimap)

@@ -5,7 +5,7 @@ local alreadyMounted = false
 local mountTimer = nil
 local savedVolumes = nil
 
-local function restoreAudioVolumes()
+local function RestoreAudioVolumes()
     if savedVolumes then
         SetCVar("Sound_MusicVolume", savedVolumes.music)
         SetCVar("Sound_AmbienceVolume", savedVolumes.ambience)
@@ -14,7 +14,7 @@ local function restoreAudioVolumes()
     end
 end
 
-local function startAssignedMountMusic()
+local function StartAssignedMountMusic()
     local activeMountID = nil
 
     local mountEntries = C_MountJournal.GetMountIDs()
@@ -48,7 +48,7 @@ local function startAssignedMountMusic()
 end
 
 
-local function playMountMusic()
+local function PlayMountMusic()
     if ns.GetSetting("enabled") == false then
         StopMusic()
         return
@@ -69,12 +69,12 @@ local function playMountMusic()
         if musicDelay > 0 then
             mountTimer = C_Timer.NewTimer(musicDelay, function()
                 if IsMounted() then
-                    startAssignedMountMusic()
+                    StartAssignedMountMusic()
                 end
                 mountTimer = nil
             end)
         else
-            startAssignedMountMusic()
+            StartAssignedMountMusic()
         end
     elseif not isMounted and alreadyMounted then
         alreadyMounted = false
@@ -84,7 +84,7 @@ local function playMountMusic()
         end
 
         StopMusic()
-        restoreAudioVolumes()
+        RestoreAudioVolumes()
     end
 end
 
@@ -93,8 +93,6 @@ local function onEvent(self, event, ...)
         local loadedAddonName = ...
         if loadedAddonName ~= addonName then return end
 
-        SelectedMountMusicValues = SelectedMountMusicValues or {}
-
         local version = C_AddOns.GetAddOnMetadata(addonName, "Version") or ""
         local prefix = "|cff00ccffMountMusic|r"
         local verText = version ~= "" and (" |cff888888v" .. version .. "|r") or ""
@@ -102,7 +100,7 @@ local function onEvent(self, event, ...)
 
         self:UnregisterEvent("ADDON_LOADED")
     elseif event == "PLAYER_MOUNT_DISPLAY_CHANGED" then
-        playMountMusic()
+        PlayMountMusic()
     end
 end
 

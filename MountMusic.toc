@@ -4,7 +4,7 @@
 ## Author: Kaleb Pierce
 ## Version: 2.0.0
 ## IconTexture: 132372
-## SavedVariables: SelectedMountMusicValues, SelectedDruidFormMusicValues, MountMusicDB
+## SavedVariables: SelectedMountMusicValues, SelectedDruidFormMusicValues, MountMusicSettings
 
 ## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
 

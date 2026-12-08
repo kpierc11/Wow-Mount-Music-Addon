@@ -18,7 +18,7 @@ ns.mountMusicSettingsContainer.topPadding = 20
 ns.mountMusicSettingsContainer.bottomPadding = 12
 
 ns.mountScrollBoxContainer = CreateFrame("Frame", nil, ns.mountMusicSettingsContainer, "CollectionsBackgroundTemplate")
-ns.mountScrollBoxContainer:SetSize(300, 540)
+ns.mountScrollBoxContainer:SetSize(320, 540)
 ns.mountScrollBoxContainer.layoutIndex = 2
 
 ns.searchFilterMountBoxContainer = CreateFrame("Frame", nil, ns.mountScrollBoxContainer, "VerticalLayoutFrame")
@@ -31,7 +31,7 @@ ns.searchFilterMountBoxContainer.bottomPadding = 12
 
 
 local titleRowContainer = CreateFrame("Frame", nil, ns.searchFilterMountBoxContainer)
-titleRowContainer:SetSize(300, 24)
+titleRowContainer:SetSize(320, 24)
 titleRowContainer.layoutIndex = 1
 titleRowContainer.align = "center"
 
@@ -46,7 +46,7 @@ title:SetText("Mount Selection")
 
 
 ns.mountScrollBox = CreateFrame("Frame", nil, ns.searchFilterMountBoxContainer, "WowScrollBoxList")
-ns.mountScrollBox:SetSize(230, 350)
+ns.mountScrollBox:SetSize(250, 350)
 ns.mountScrollBox.layoutIndex = 3
 ns.mountScrollBox.topPadding = 10
 ns.mountScrollBox.align = "TOP"
@@ -110,6 +110,18 @@ local function OpenMountMenu(button)
     end)
 end
 
+function ns.UpdateMountRowSong(button)
+    local saved = SelectedMountMusicValues and SelectedMountMusicValues[button.data.MountID]
+    local songName = saved and ns.GetSongName and ns.GetSongName(saved)
+    local offset = songName and 8 or 0
+
+    button.text:ClearAllPoints()
+    button.text:SetPoint("LEFT", button, "LEFT", 59, offset)
+    button.text:SetPoint("RIGHT", button, "RIGHT", -10, offset)
+
+    button.songText:SetText(songName or "")
+end
+
 local function Initializer(button, data)
     if not button.initialized then
         button.initialized = true
@@ -119,7 +131,7 @@ local function Initializer(button, data)
         button.bg:SetAtlas("PetList-ButtonBackground", false)
 
         button.iconBtn = CreateFrame("Frame", nil, button)
-        button.iconBtn:SetSize(40, 40)
+        button.iconBtn:SetSize(44, 44)
         button.iconBtn:SetPoint("LEFT", button, "LEFT", 5, 0)
 
         button.icon = button.iconBtn:CreateTexture(nil, "ARTWORK")
@@ -130,11 +142,15 @@ local function Initializer(button, data)
         button.iconBorder:SetAtlas("Collections-ItemBorder", false)
 
         button.text = button:CreateFontString(nil, "OVERLAY", "GameFontNormalMed1")
-        button.text:SetPoint("LEFT", button, "LEFT", 55, 0)
-        button.text:SetPoint("RIGHT", button, "RIGHT", -10, 0)
-        button.text:SetWordWrap(true)
+        button.text:SetWordWrap(false)
         button.text:SetJustifyH("LEFT")
         button.text:SetJustifyV("MIDDLE")
+
+        button.songText = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        button.songText:SetPoint("LEFT", button, "LEFT", 59, -9)
+        button.songText:SetPoint("RIGHT", button, "RIGHT", -10, -9)
+        button.songText:SetWordWrap(false)
+        button.songText:SetJustifyH("LEFT")
 
         local highlightText = button:CreateTexture(nil, "HIGHLIGHT")
         highlightText:SetAtlas("PetList-ButtonHighlight", false)
@@ -161,6 +177,10 @@ local function Initializer(button, data)
         button:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(self.data.MountName, 1, 1, 1)
+            local songName = self.songText:GetText()
+            if songName and songName ~= "" then
+                GameTooltip:AddLine("Song: " .. songName, 1, 0.82, 0, true)
+            end
             GameTooltip:AddLine("Left-click to choose music for this mount", nil, nil, nil, true)
             GameTooltip:AddLine("Right-click to mount up and test it", 0.2, 1, 0.2, true)
             GameTooltip:Show()
@@ -171,6 +191,7 @@ local function Initializer(button, data)
     button.data = data
     button.icon:SetTexture(data.Icon)
     button.text:SetText(data.MountName)
+    ns.UpdateMountRowSong(button)
 
     local isSelected = (ns.selectedMount and ns.selectedMount.MountID == data.MountID)
     button.selectedTex:SetShown(isSelected)
@@ -192,4 +213,4 @@ local function Initializer(button, data)
 end
 
 ScrollView:SetElementInitializer("Button", Initializer)
-ScrollView:SetElementExtent(50)
+ScrollView:SetElementExtent(58)

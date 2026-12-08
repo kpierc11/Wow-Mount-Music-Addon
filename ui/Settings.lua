@@ -38,9 +38,7 @@ loader:RegisterEvent("ADDON_LOADED")
 loader:SetScript("OnEvent", function(self, _, loadedAddon)
     if loadedAddon ~= addonName then return end
 
-    MountMusicDB = MountMusicDB or {}
-    MountMusicDB.settings = MountMusicDB.settings or {}
-    db = MountMusicDB.settings
+    db = MountMusicSettings.settings
 
     for key, value in pairs(ns.defaultSettings) do
         if db[key] == nil then

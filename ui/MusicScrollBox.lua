@@ -28,6 +28,7 @@ local mountInfoContainer = CreateFrame("Frame", nil, musicScrollBoxInnerContaine
 mountInfoContainer.spacing = 0
 mountInfoContainer.layoutIndex = 2
 mountInfoContainer.leftPadding = 5
+mountInfoContainer.topPadding = 12
 
 local tooltipBackdrop = {
     bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
@@ -48,7 +49,7 @@ mountTitleHeading:SetPoint("LEFT", 2, 0)
 mountTitleHeading:SetText("Selected Mount:")
 
 local mountNameWrapper = CreateFrame("Frame", nil, mountInfoContainer, "BackdropTemplate")
-mountNameWrapper:SetWidth(300)
+mountNameWrapper:SetSize(290, 44)
 mountNameWrapper.layoutIndex = 2
 mountNameWrapper.align = "center"
 mountNameWrapper:SetBackdrop(tooltipBackdrop)
@@ -56,15 +57,46 @@ mountNameWrapper:SetBackdropColor(0, 0, 0, 0.8)
 mountNameWrapper:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
 
 ns.selectedMountTitle = mountNameWrapper:CreateFontString(nil, "OVERLAY", "GameFontNormalMed1")
-ns.selectedMountTitle:SetPoint("LEFT", 8, 0)
+ns.selectedMountTitle:SetPoint("TOPLEFT", 10, -6)
+ns.selectedMountTitle:SetWidth(200)
 ns.selectedMountTitle:SetJustifyH("LEFT")
 ns.selectedMountTitle:SetWordWrap(true)
 ns.selectedMountTitle:SetText("None")
 
-mountNameWrapper:SetHeight(math.max(26, ns.selectedMountTitle:GetStringHeight() + 12))
+local selectedSongText = mountNameWrapper:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+selectedSongText:SetPoint("TOPLEFT", ns.selectedMountTitle, "BOTTOMLEFT", 0, -2)
+selectedSongText:SetWidth(200)
+selectedSongText:SetJustifyH("LEFT")
+selectedSongText:SetWordWrap(false)
+selectedSongText:SetText("No song selected")
 
-mountInfoContainer:Layout()
-musicScrollBoxInnerContainer:Layout()
+local playButton = CreateFrame("Button", nil, mountNameWrapper, "UIPanelButtonGrayTemplate")
+playButton:SetSize(58, 22)
+playButton:SetPoint("RIGHT", -8, 0)
+playButton:SetText("Play")
+playButton:GetFontString():ClearAllPoints()
+playButton:GetFontString():SetPoint("CENTER", -7, 0)
+playButton:Disable()
+
+playButton.Icon = playButton:CreateTexture(nil, "OVERLAY")
+playButton.Icon:SetSize(12, 12)
+playButton.Icon:SetPoint("LEFT", playButton:GetFontString(), "RIGHT", 2, 0)
+playButton.Icon:SetAtlas("common-icon-forwardarrow")
+playButton.Icon:SetDesaturated(true)
+
+local function CreateHeaderButton(text, width)
+    local button = CreateFrame("Button", nil, mountNameWrapper, "UIPanelButtonGrayTemplate")
+    button:SetSize(width, 22)
+    button:SetText(text)
+    button:Disable()
+    return button
+end
+
+local randomButton = CreateHeaderButton("Random", 80)
+randomButton:SetPoint("BOTTOMRIGHT", mountNameWrapper, "TOPRIGHT", 0, 2)
+
+local clearButton = CreateHeaderButton("Clear", 66)
+clearButton:SetPoint("RIGHT", randomButton, "LEFT", -8, 0)
 
 
 --ScrollBox for the music selection--
@@ -72,11 +104,11 @@ ns.musicScrollBox = CreateFrame("Frame", nil, musicScrollBoxInnerContainer, "Wow
 ns.musicScrollBox.layoutIndex = 4
 ns.musicScrollBox.align = "TOP"
 ns.musicScrollBox.topPadding = 2
-ns.musicScrollBox:SetSize(360, 380)
+ns.musicScrollBox:SetSize(360, 342)
 
 local musicScrollBar = CreateFrame("EventFrame", nil, musicScrollBoxInnerContainer, "MinimalScrollBar")
-musicScrollBar:SetPoint("TOPLEFT", ns.musicScrollBox, "TOPRIGHT", 35, 40)
-musicScrollBar:SetPoint("BOTTOMLEFT", ns.musicScrollBox, "BOTTOMRIGHT", 35, 0)
+musicScrollBar:SetPoint("TOPLEFT", ns.musicScrollBox, "TOPRIGHT", 34, 40)
+musicScrollBar:SetPoint("BOTTOMLEFT", ns.musicScrollBox, "BOTTOMRIGHT", 34, 0)
 
 local musicScrollView = CreateScrollBoxListTreeListView()
 musicScrollView:SetPadding(8, 8, 6, 6, 4)
@@ -106,22 +138,131 @@ musicScrollView:SetElementIndent(12)
 
 ScrollUtil.InitScrollBoxListWithScrollBar(ns.musicScrollBox, musicScrollBar, musicScrollView)
 
-local previousSelectedSong = nil
 
-local radioButtons = {}
-
+local songButtons = {}
 local currentSongPlaying = nil
 
+local function SetSongSelected(button, isSelected)
+    if isSelected then
+        button:LockHighlight()
+    else
+        button:UnlockHighlight()
+    end
+end
 
-local function OnRadioClick(self)
-    for _, btn in ipairs(radioButtons) do
-        btn:SetChecked(btn == self)
+local function GetSavedSong()
+    local mount = ns.selectedMount
+    return mount and mount.MountID and SelectedMountMusicValues
+        and SelectedMountMusicValues[mount.MountID]
+end
+
+local function SetPlaying(songID)
+    currentSongPlaying = songID
+    playButton:SetButtonState(songID and "PUSHED" or "NORMAL", songID ~= nil)
+    playButton:SetText(songID and "Stop" or "Play")
+    local shade = songID and 0.8 or 1
+    playButton.Icon:SetVertexColor(shade, shade, shade)
+end
+
+local songList, songNames
+
+local function BuildSongCache()
+    if songList then return end
+
+    songList, songNames = {}, {}
+    ns.musicDataProvider:ForEach(function(node)
+        local data = node:GetData()
+        if data.SoundID then
+            table.insert(songList, data.SoundID)
+            songNames[data.SoundID] = data.ButtonText
+        end
+    end, TreeDataProviderConstants.IncludeCollapsed)
+end
+
+function ns.GetSongName(songID)
+    BuildSongCache()
+    return songNames[songID]
+end
+
+local function RefreshSelectedMount()
+    local saved = GetSavedSong()
+
+    if currentSongPlaying and currentSongPlaying ~= saved then
+        StopMusic()
+        SetPlaying(nil)
     end
 
+    selectedSongText:SetText(saved and ns.GetSongName(saved) or "No song selected")
+    ns.mountScrollBox:ForEachFrame(ns.UpdateMountRowSong)
+    playButton:SetEnabled(saved ~= nil)
+    playButton.Icon:SetDesaturated(saved == nil)
+    clearButton:SetEnabled(saved ~= nil)
+
+    -- keep the song list highlight in sync
+    ns.musicScrollBox:ForEachFrame(function(frame)
+        if frame.trackRow then
+            SetSongSelected(frame.trackRow, saved ~= nil and frame.trackRow.value == saved)
+        end
+    end)
+
+    randomButton:SetEnabled(ns.selectedMount ~= nil and ns.selectedMount.MountID ~= nil)
+
+    mountNameWrapper:SetHeight(math.max(44,
+        ns.selectedMountTitle:GetStringHeight() + selectedSongText:GetStringHeight() + 14))
+end
+
+playButton:SetScript("OnClick", function()
+    if currentSongPlaying then
+        StopMusic()
+        SetPlaying(nil)
+        return
+    end
+
+    local saved = GetSavedSong()
+    if saved then
+        PlayMusic(saved)
+        SetPlaying(saved)
+    end
+end)
+
+randomButton:SetScript("OnClick", function()
+    local mount = ns.selectedMount
+    if not (mount and mount.MountID) then return end
+
+    BuildSongCache()
+    local count = #songList
+    if count == 0 then return end
+
+    local index = math.random(count)
+    if songList[index] == GetSavedSong() then
+        index = index % count + 1
+    end
+
+    SelectedMountMusicValues[mount.MountID] = songList[index]
+    RefreshSelectedMount()
+end)
+
+clearButton:SetScript("OnClick", function()
+    local mount = ns.selectedMount
+    if not (mount and mount.MountID) then return end
+
+    SelectedMountMusicValues[mount.MountID] = nil
+    RefreshSelectedMount()
+end)
+
+hooksecurefunc(ns.selectedMountTitle, "SetText", function()
+    C_Timer.After(0, RefreshSelectedMount)
+end)
+
+musicScrollBoxContainer:HookScript("OnShow", RefreshSelectedMount)
+
+local function OnSongClick(self)
     local mount = ns.selectedMount
     if mount and mount.MountID then
         SelectedMountMusicValues[mount.MountID] = self.value
     end
+
+    RefreshSelectedMount()
 end
 
 local function musicInitializer(button, node)
@@ -142,53 +283,25 @@ local function musicInitializer(button, node)
         button.trackRow = CreateFrame("Button", nil, button)
         button.trackRow:SetAllPoints(button)
         button.trackRow:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-        button.trackRow:SetHeight(depth3Height)
+        button.trackRow:SetScript("OnClick", OnSongClick)
+        table.insert(songButtons, button.trackRow)
 
-        button.radio = CreateFrame("CheckButton", nil, button.trackRow, "UIRadioButtonTemplate")
-        button.radio:SetPoint("LEFT", 0, 0)
-        button.radio:SetScript("OnClick", OnRadioClick)
-        table.insert(radioButtons, button.radio)
-
-
-        button.playSampleButton = CreateFrame("Button", nil, button.trackRow, "UIPanelButtonGrayTemplate")
-        button.playSampleButton:SetSize(30, 20)
-        button.playSampleButton:SetPoint("RIGHT", -5, 0)
-        button.playSampleButton:SetScript("OnClick", function(self)
-            if self.value == currentSongPlaying then
-                StopMusic()
-                self:SetButtonState("PUSHED", false)
-                self.Icon:SetPoint("CENTER", 1, 0)
-                self.Icon:SetVertexColor(1, 1, 1)
-                return
-            end
-
-            if self.value then
-                StopMusic()
-                PlayMusic(self.value)
-                currentSongPlaying = self.value
-                self:SetButtonState("PUSHED", true)
-                self.Icon:SetPoint("CENTER", 0, -1.0)
-                self.Icon:SetVertexColor(0.8, 0.8, 0.8)
-            end
-        end)
-
-        local icon = button.playSampleButton:CreateTexture(nil, "OVERLAY")
-        icon:SetSize(14, 14)
-        icon:SetPoint("CENTER", 0, 0)
-        icon:SetAtlas("common-icon-forwardarrow")
-        button.playSampleButton.Icon = icon
+        button.trackRow.text = button.trackRow:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        button.trackRow.text:SetPoint("LEFT", 8, 0)
+        button.trackRow.text:SetPoint("RIGHT", -8, 0)
+        button.trackRow.text:SetJustifyH("LEFT")
+        button.trackRow.text:SetWordWrap(false)
     end
 
 
     if depth == 3 then
-        button.radio.text:SetText(data.ButtonText)
-        button.radio.value = data.SoundID
+        button.trackRow.text:SetText(data.ButtonText)
+        button.trackRow.value = data.SoundID
 
         local saved = ns.selectedMount and ns.selectedMount.MountID
             and SelectedMountMusicValues[ns.selectedMount.MountID]
-        button.radio:SetChecked(saved ~= nil and saved == data.SoundID)
+        SetSongSelected(button.trackRow, saved ~= nil and saved == data.SoundID)
 
-        button.playSampleButton.value = data.SoundID
         button.header:Hide()
         button.trackRow:Show()
     else
@@ -201,11 +314,17 @@ local function musicInitializer(button, node)
     end
 end
 
--- Use a plain Frame as the row wrapper so the 10px top gap isn't clickable or stretched
 musicScrollView:SetElementInitializer("Frame", musicInitializer)
 
 ns.musicDataProvider = CreateTreeDataProvider()
 musicScrollView:SetDataProvider(ns.musicDataProvider)
 
+-- rebuild the cache next time if songs are added or removed
+ns.musicDataProvider:RegisterCallback("OnSizeChanged", function()
+    songList, songNames = nil, nil
+end, musicScrollBoxContainer)
+
 
 ns.mountMusicSettingsContainer:Layout()
+mountInfoContainer:Layout()
+musicScrollBoxInnerContainer:Layout()

@@ -1,7 +1,7 @@
 local _, ns                = ...
 
 ns.mountMusicSettingsFrame = CreateFrame("Frame", nil, UIParent, "SettingsFrameTemplate")
-local mmFrameWidth         = 800
+local mmFrameWidth         = 820
 local mmFrameHeight        = 600
 
 -- Set Title of the Mount Music setting frame
@@ -25,7 +25,6 @@ ns.mountMusicSettingsFrame:SetResizable(false)
 
 -- Create the inset container
 ns.tabPageContent = CreateFrame("Frame", nil, ns.mountMusicSettingsFrame, "InsetFrameTemplate")
--- Tip: Give the top a -24 offset if you don't want the inset border overlapping the title bar
 ns.tabPageContent:SetPoint("TOPLEFT", 6, -24)
 ns.tabPageContent:SetPoint("BOTTOMRIGHT", -6, 6)
 
@@ -36,15 +35,11 @@ bg:SetTexture("Interface\\Collections\\CollectionsBackgroundTile", true, true)
 bg:SetHorizTile(true)
 bg:SetVertTile(true)
 
--------------------------------------------------------------------------------
--- Side Tabs & Content Pages
--------------------------------------------------------------------------------
 
--- Define your tabs (using numeric FileDataIDs or texture paths for icons)
 local tabConfigs = {
-    { key = "mounts",   icon = 132372, tooltip = "Mount Music Selection" }, -- Ability_Mount_RidingHorse
+    { key = "mounts",  icon = 132372, tooltip = "Mount Music Selection" },  -- Ability_Mount_RidingHorse
     -- { key = "playlist", icon = 134331, tooltip = "Custom Playlist" },       -- INV_Misc_Note_01
-    { key = "general",  icon = 134063, tooltip = "General Settings" },      -- INV_Misc_Gear_01
+    { key = "general", icon = 134063, tooltip = "General Settings" },       -- INV_Misc_Gear_01
 }
 
 ns.sideTabs = {}
