@@ -164,6 +164,21 @@ local function SetPlaying(songID)
     playButton.Icon:SetVertexColor(shade, shade, shade)
 end
 
+local function HasSelectedMount()
+    return ns.selectedMount ~= nil and ns.selectedMount.MountID ~= nil
+end
+
+-- song picked for sampling while no mount is selected
+local sampleSong = nil
+
+-- the mount's saved song, or the sample pick when no mount is selected
+local function GetHighlightedSong()
+    if HasSelectedMount() then
+        return GetSavedSong()
+    end
+    return sampleSong
+end
+
 local songList, songNames
 
 local function BuildSongCache()
@@ -186,22 +201,27 @@ end
 
 local function RefreshSelectedMount()
     local saved = GetSavedSong()
+    local highlighted = GetHighlightedSong()
 
-    if currentSongPlaying and currentSongPlaying ~= saved then
+    if currentSongPlaying and currentSongPlaying ~= highlighted then
         StopMusic()
         SetPlaying(nil)
     end
 
-    selectedSongText:SetText(saved and ns.GetSongName(saved) or "No song selected")
+    local songName = highlighted and ns.GetSongName(highlighted)
+    if songName and not HasSelectedMount() then
+        songName = "Sample: " .. songName
+    end
+    selectedSongText:SetText(songName or "No song selected")
     ns.mountScrollBox:ForEachFrame(ns.UpdateMountRowSong)
-    playButton:SetEnabled(saved ~= nil)
-    playButton.Icon:SetDesaturated(saved == nil)
+    playButton:SetEnabled(highlighted ~= nil)
+    playButton.Icon:SetDesaturated(highlighted == nil)
     clearButton:SetEnabled(saved ~= nil)
 
     -- keep the song list highlight in sync
     ns.musicScrollBox:ForEachFrame(function(frame)
         if frame.trackRow then
-            SetSongSelected(frame.trackRow, saved ~= nil and frame.trackRow.value == saved)
+            SetSongSelected(frame.trackRow, highlighted ~= nil and frame.trackRow.value == highlighted)
         end
     end)
 
@@ -218,10 +238,10 @@ playButton:SetScript("OnClick", function()
         return
     end
 
-    local saved = GetSavedSong()
-    if saved then
-        PlayMusic(saved)
-        SetPlaying(saved)
+    local songID = GetHighlightedSong()
+    if songID then
+        PlayMusic(songID)
+        SetPlaying(songID)
     end
 end)
 
@@ -256,10 +276,19 @@ end)
 
 musicScrollBoxContainer:HookScript("OnShow", RefreshSelectedMount)
 
+-- don't leave a preview running after the window closes
+musicScrollBoxContainer:HookScript("OnHide", function()
+    if currentSongPlaying then
+        StopMusic()
+        SetPlaying(nil)
+    end
+end)
+
 local function OnSongClick(self)
-    local mount = ns.selectedMount
-    if mount and mount.MountID then
-        SelectedMountMusicValues[mount.MountID] = self.value
+    if HasSelectedMount() then
+        SelectedMountMusicValues[ns.selectedMount.MountID] = self.value
+    else
+        sampleSong = self.value
     end
 
     RefreshSelectedMount()
@@ -298,9 +327,8 @@ local function musicInitializer(button, node)
         button.trackRow.text:SetText(data.ButtonText)
         button.trackRow.value = data.SoundID
 
-        local saved = ns.selectedMount and ns.selectedMount.MountID
-            and SelectedMountMusicValues[ns.selectedMount.MountID]
-        SetSongSelected(button.trackRow, saved ~= nil and saved == data.SoundID)
+        local highlighted = GetHighlightedSong()
+        SetSongSelected(button.trackRow, highlighted ~= nil and highlighted == data.SoundID)
 
         button.header:Hide()
         button.trackRow:Show()
